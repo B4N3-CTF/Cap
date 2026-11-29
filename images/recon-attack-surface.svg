@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="300" viewBox="0 0 760 300" role="img" aria-labelledby="title desc">
+<title id="title">CAP attack surface</title><desc id="desc">CAP target 10.129.226.96 exposes FTP on TCP 21, SSH on TCP 22 and HTTP on TCP 80.</desc>
+<g font-family="Arial, Helvetica, sans-serif" text-anchor="middle">
+<rect x="230" y="12" width="300" height="82" rx="10" fill="#18251a" stroke="#8bc34a" stroke-width="2"/>
+<text x="380" y="43" font-size="20" font-weight="700" fill="#9fef00">CAP — TARGET</text><text x="380" y="70" font-size="16" fill="#e4eadf">10.129.226.96</text>
+<path d="M380 94 V136 M130 136 H630 M130 136 V178 M380 136 V178 M630 136 V178" stroke="#8bc34a" stroke-width="2" fill="none"/>
+<rect x="20" y="178" width="220" height="105" rx="9" fill="#18251a" stroke="#8bc34a"/><text x="130" y="202" font-size="14" font-weight="700" fill="#9fef00">21/TCP</text><text x="130" y="235" font-size="24" font-weight="700" fill="#f0f6fc">FTP</text><text x="130" y="260" font-size="14" fill="#c5d5bc">vsftpd 3.0.3</text>
+<rect x="270" y="178" width="220" height="105" rx="9" fill="#18251a" stroke="#8bc34a"/><text x="380" y="202" font-size="14" font-weight="700" fill="#9fef00">22/TCP</text><text x="380" y="235" font-size="24" font-weight="700" fill="#f0f6fc">SSH</text><text x="380" y="260" font-size="14" fill="#c5d5bc">OpenSSH 8.2p1</text>
+<rect x="520" y="178" width="220" height="105" rx="9" fill="#18251a" stroke="#8bc34a"/><text x="630" y="202" font-size="14" font-weight="700" fill="#9fef00">80/TCP</text><text x="630" y="235" font-size="24" font-weight="700" fill="#f0f6fc">HTTP</text><text x="630" y="260" font-size="14" fill="#c5d5bc">Gunicorn</text>
+</g></svg>
