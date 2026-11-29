@@ -98,8 +98,6 @@ La scansione UDP è stata decisamente più lenta. Nmap ha dovuto aumentare progr
 
 Il riconoscimento del sistema operativo ha restituito possibili corrispondenze con Linux 5.x e MikroTik RouterOS 7.x. Non consideriamo queste informazioni come una conferma della distribuzione o della versione del kernel, dal momento che il fingerprinting di Nmap produce stime basate sulle risposte di rete.
 
-L'intera scansione è durata 1125,95 secondi, circa 18 minuti e 46 secondi, dei quali 1001,72 sono stati impiegati per la parte UDP.
-
 #### Attack Surface
 
 <p align="center">
