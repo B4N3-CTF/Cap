@@ -144,6 +144,48 @@ La versione di Gunicorn e la configurazione del servizio non sono ancora note, q
 
 Riferimenti alla documentazione di Gunicorn ([Architettura](https://gunicorn.org/design/), [Installazione in produzione](https://gunicorn.org/deploy/), [Configurazione](https://gunicorn.org/reference/settings/)) e alla specifica Python [PEP 3333](https://peps.python.org/pep-3333/).
 
+### 01.3 — Ricerca delle vulnerabilità note (CVE)
+
+Dopo aver identificato i servizi esposti, abbiamo confrontato le versioni riportate da Nmap con le vulnerabilità pubblicate nella [National Vulnerability Database (NVD)](https://nvd.nist.gov/vuln/search) e negli [avvisi di sicurezza Ubuntu](https://ubuntu.com/security/cves). Una CVE identifica una vulnerabilità nota, ma la corrispondenza con il nome di un servizio non dimostra che il sistema sia vulnerabile.
+
+#### Metodo di ricerca
+
+Nel database NVD possiamo cercare il nome del software e la versione, ad esempio `vsftpd 3.0.3` oppure `OpenSSH 8.2p1`. Per ogni risultato verifichiamo le versioni interessate, il componente coinvolto, le condizioni necessarie e l'eventuale correzione. Nel caso di OpenSSH confrontiamo anche la revisione Ubuntu, perché la distribuzione può integrare correzioni di sicurezza nelle versioni precedenti (backporting).
+
+Come riscontro aggiuntivo possiamo consultare [Exploit Database](https://www.exploit-db.com/) attraverso SearchSploit, che ricerca nel catalogo locale senza eseguire gli exploit.
+
+```bash
+searchsploit vsftpd 3.0.3
+searchsploit openssh 8.2
+searchsploit gunicorn
+```
+
+Questi comandi sono esempi per riprodurre la ricerca, non operazioni già documentate sul terminale. L'assenza di risultati in SearchSploit non esclude la presenza di CVE.
+
+#### FTP — vsftpd 3.0.3
+
+La [CVE-2021-30047](https://ubuntu.com/security/CVE-2021-30047) riguarda la disponibilità del servizio (DoS), ma Ubuntu classifica i propri pacchetti come non interessati. Non costituisce quindi una prova di vulnerabilità su CAP.
+
+Gli avvisi [CVE-2026-119567](https://access.redhat.com/security/cve/cve-2026-119567) e [CVE-2026-119568](https://www.suse.com/support/update/announcement/2026/suse-su-20265222-1/) riguardano rispettivamente l'elusione delle restrizioni sui comandi FTP da parte di utenti autenticati e la sicurezza del canale dati FTPS. Le segnalazioni comprendono versioni fino alla 3.0.5; non conosciamo però la revisione del pacchetto installato su CAP né la configurazione necessaria per stabilirne l'applicabilità.
+
+#### SSH — OpenSSH 8.2p1-4ubuntu0.2
+
+Il banner è coerente con il pacchetto OpenSSH di Ubuntu 20.04 LTS. Gli avvisi Canonical permettono di confrontare la revisione rilevata con quella in cui è stata introdotta ciascuna correzione.
+
+| CVE | Correzione in Ubuntu 20.04 | Valutazione |
+| --- | --- | --- |
+| [CVE-2023-48795](https://ubuntu.com/security/notices/USN-6560-1) | 1:8.2p1-4ubuntu0.10 | Attacco Terrapin al protocollo SSH; richiede la possibilità di intercettare la comunicazione e condizioni crittografiche specifiche. |
+| [CVE-2021-41617](https://ubuntu.com/security/CVE-2021-41617) | 1:8.2p1-4ubuntu0.11 | Elevazione dei privilegi con configurazioni non predefinite; Ubuntu segnala difficoltà di riproduzione sui propri pacchetti. |
+| [CVE-2023-38408](https://ubuntu.com/security/notices/USN-6242-1) | 1:8.2p1-4ubuntu0.8 | Interessa ssh-agent e richiede condizioni specifiche di inoltro dell'agente; non equivale a una vulnerabilità diretta della porta 22. |
+| [CVE-2021-28041](https://ubuntu.com/security/notices/USN-4762-1) | 1:8.2p1-4ubuntu0.2 | Già corretta nella revisione rilevata, se il pacchetto corrisponde al banner. |
+| [CVE-2024-6387](https://ubuntu.com/security/CVE-2024-6387) | Non interessata | Ubuntu 20.04 non è interessato dalla regressione regreSSHion. |
+
+#### HTTP — Gunicorn
+
+La versione del server non è disponibile nell'output Nmap. Esistono segnalazioni relative a Gunicorn, come la [CVE-2024-6827](https://nvd.nist.gov/vuln/detail/CVE-2024-6827), riguardante l'interpretazione delle richieste HTTP. Senza conoscere la versione e la configurazione non possiamo attribuirla a CAP.
+
+La ricerca documentale, effettuata il 29 novembre 2026, ha quindi individuato alcune CVE da valutare, ma non ha confermato alcuna vulnerabilità sfruttabile sul bersaglio. Il riepilogo è selettivo, non un inventario esaustivo delle CVE. Non sono stati eseguiti exploit o test di indisponibilità del servizio.
+
 ## 02. Enumerazione
 
 ## 03. Analisi delle vulnerabilità
