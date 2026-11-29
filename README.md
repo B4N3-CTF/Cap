@@ -85,6 +85,12 @@ Nmap done: 1 IP address (1 host up) scanned in 1125.95 seconds
            Raw packets sent: 2550 (117.779KB) | Rcvd: 2103 (118.798KB)
 ```
 
+#### Scan Summary
+
+<p align="center">
+  <img src="images/recon-scan-summary.svg" alt="Nmap scan summary: TCP, UDP, duration and target" width="760">
+</p>
+
 #### Technical Analysis
 
 La scansione ha confermato la raggiungibilità del target e identificato tre porte TCP aperte:
@@ -104,6 +110,12 @@ La scansione ha confermato la raggiungibilità del target e identificato tre por
 **OS detection:** il fingerprinting ha restituito possibili corrispondenze con Linux 5.x e MikroTik RouterOS 7.x. Si tratta di stime, non di un'identificazione certa della distribuzione o del kernel.
 
 **Scan duration:** 1125.95 secondi (circa 18 minuti e 46 secondi), di cui 1001.72 secondi dedicati alla scansione UDP.
+
+#### Attack Surface
+
+<p align="center">
+  <img src="images/recon-attack-surface.svg" alt="CAP attack surface: FTP 21/TCP, SSH 22/TCP, HTTP 80/TCP" width="760">
+</p>
 
 #### Conclusion
 
