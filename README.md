@@ -121,6 +121,89 @@ La scansione ha confermato la raggiungibilità del target e identificato tre por
 
 La ricognizione ha delineato la superficie di attacco iniziale del target: FTP, SSH e HTTP. I risultati costituiscono la base per la fase di Enumeration, senza dimostrare ancora la presenza di vulnerabilità sfruttabili.
 
+### 01.2 — Gunicorn Web Server Fingerprinting
+
+#### Technology Overview
+
+Gunicorn (Green Unicorn) è un server HTTP applicativo open source scritto in Python, progettato per ambienti UNIX/Linux. Consente di esporre applicazioni Python attraverso HTTP, separando la gestione delle connessioni dalla logica applicativa.
+
+| Parameter | Description |
+| --- | --- |
+| Software | Gunicorn — Green Unicorn |
+| Type | HTTP Application Server |
+| Language | Python |
+| Interface | WSGI (architettura tradizionale) |
+| Process model | Pre-fork workers |
+| Common frameworks | Flask, Django, Bottle, Pyramid |
+| Official website | [gunicorn.org](https://gunicorn.org/) |
+
+Gunicorn non è un framework web: Flask e Django, per esempio, definiscono routing, logica applicativa e gestione delle risorse, mentre il server applicativo gestisce lo scambio HTTP con i client. Il riconoscimento di Gunicorn suggerisce uno stack Python, ma non identifica il framework utilizzato.
+
+#### WSGI — Web Server Gateway Interface
+
+WSGI è l'interfaccia software standardizzata dalla [PEP 3333](https://peps.python.org/pep-3333/) tra server e applicazione Python. Non è un protocollo di rete: il server interpreta la richiesta HTTP, prepara l'ambiente WSGI e invoca l'applicazione; quest'ultima restituisce stato, intestazioni e corpo della risposta tramite l'interfaccia prevista dalla specifica.
+
+<p align="center">
+  <img src="images/recon-gunicorn-wsgi.svg" alt="Typical Gunicorn deployment architecture" width="760">
+</p>
+
+*Fig. — Architettura WSGI tipica. L'eventuale reverse proxy e il framework non sono stati identificati sul target.*
+
+#### Pre-fork Worker Architecture
+
+Gunicorn adotta un modello a processi pre-fork. Il processo master (arbiter) supervisiona i worker, gestendone il ciclo di vita e il riavvio. I worker accettano le connessioni sul socket di ascolto condiviso ed elaborano direttamente le richieste; il master non agisce come intermediario HTTP per ogni connessione.
+
+<p align="center">
+  <img src="images/recon-gunicorn-workers.svg" alt="Gunicorn master and workers with shared listening socket" width="760">
+</p>
+
+| Worker model | Characteristics |
+| --- | --- |
+| Sync | Una richiesta alla volta per processo worker; modello predefinito tradizionale. |
+| Gthread | Thread multipli per worker, utili per la concorrenza I/O. |
+| Async | Worker asincroni, ad esempio Gevent, per gestire connessioni concorrenti e operazioni I/O. |
+
+Il numero e la tipologia dei worker di CAP non sono determinabili dal risultato Nmap.
+
+#### Fingerprinting Evidence — CAP
+
+```text
+80/tcp    open          http            Gunicorn
+| http-methods:
+|_  Supported Methods: HEAD OPTIONS GET
+|_http-server-header: gunicorn
+|_http-title: Security Dashboard
+```
+
+| Evidence | Interpretation |
+| --- | --- |
+| 80/tcp open | Servizio HTTP raggiungibile sulla porta 80. |
+| Server: gunicorn | Indizio di un server applicativo Python; il banner non identifica la versione. |
+| Security Dashboard | Titolo della risorsa web individuata, non prova della sua funzione effettiva. |
+| HEAD | Richiesta dei metadati della risorsa senza il corpo della risposta. |
+| OPTIONS | Richiesta di informazioni sulle opzioni di comunicazione HTTP. |
+| GET | Recupero di una rappresentazione della risorsa. |
+
+I metodi riportati da Nmap si riferiscono alla risorsa analizzata e non costituiscono un inventario completo dei metodi ammessi su tutti gli endpoint.
+
+#### Security Considerations
+
+Occorre distinguere la sicurezza del server Gunicorn dalla sicurezza dell'applicazione che esso ospita e della sua configurazione:
+
+- **Server software:** versione, aggiornamenti e corretta interpretazione del protocollo HTTP.
+- **Deployment:** eventuale reverse proxy, gestione delle connessioni, configurazione delle intestazioni inoltrate e privilegi del processo.
+- **Application layer:** autenticazione, autorizzazione, accesso alle risorse e validazione degli input. Sono aspetti da verificare, non vulnerabilità già osservate.
+
+La documentazione ufficiale raccomanda un reverse proxy per le installazioni di produzione, in particolare con worker sincroni, e la corretta delimitazione delle sorgenti fidate delle intestazioni inoltrate.
+
+A titolo di ricerca documentale, gli advisory pubblici [CVE-2024-1135](https://github.com/advisories/GHSA-w3h3-4rj7-4ph4) e [CVE-2024-6827](https://nvd.nist.gov/vuln/detail/CVE-2024-6827) descrivono problemi di interpretazione delle richieste HTTP (request smuggling) in specifiche versioni di Gunicorn. Non essendo nota la versione installata su CAP né la configurazione del servizio, tali segnalazioni non possono essere attribuite al target. Nessun test di vulnerabilità è stato eseguito in questa fase.
+
+#### Reconnaissance Assessment
+
+La presenza di Gunicorn orienta l'analisi verso un'applicazione web verosimilmente Python. La prossima fase dovrà documentare il comportamento effettivo della Security Dashboard. Restano non verificati framework, versione del server, reverse proxy, configurazione interna e vulnerabilità applicative.
+
+**Technical references:** [Gunicorn — Design](https://gunicorn.org/design/) · [Gunicorn — Deployment](https://gunicorn.org/deploy/) · [Gunicorn — Settings](https://gunicorn.org/reference/settings/) · [Python — PEP 3333](https://peps.python.org/pep-3333/).
+
 ## 02. Enumeration
 
 ## 03. Vulnerability Assessment
