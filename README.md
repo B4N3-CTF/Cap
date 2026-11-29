@@ -4,8 +4,6 @@
 <p><strong>Easy · Linux</strong></p>
 <br clear="all">
 
-## 00. Machine Information
-
 ## 01. Reconnaissance
 
 ## 02. Enumeration
