@@ -8,26 +8,15 @@
 
 ### 01.1 — Network & Port Scanning
 
-La fase iniziale di ricognizione è stata condotta mediante Nmap, con l'obiettivo di identificare le porte TCP e UDP esposte dalla macchina target, i servizi attivi, le relative versioni e le informazioni disponibili sul sistema operativo.
-
-**Target:** `10.129.226.96`  
-**Tool:** Nmap 7.991
-
-#### Command
+Abbiamo iniziato la ricognizione della macchina CAP con una scansione Nmap (versione 7.991) all'indirizzo `10.129.226.96`. Prima di interagire con i singoli servizi, volevamo capire quali porte fossero raggiungibili e raccogliere informazioni sulle tecnologie utilizzate dal target.
 
 ```bash
 nmap -sS -sU -T4 -A -v 10.129.226.96
 ```
 
-| Option | Description |
-| --- | --- |
-| `-sS` | Scansione TCP SYN (half-open). |
-| `-sU` | Scansione delle porte UDP. |
-| `-T4` | Profilo temporale aggressivo per velocizzare la scansione. |
-| `-A` | Abilita OS detection, version detection, script NSE predefiniti e traceroute. |
-| `-v` | Incrementa il livello di dettaglio dell'output. |
+Abbiamo combinato una scansione TCP SYN (`-sS`) con una scansione UDP (`-sU`), così da ottenere una visione più ampia dei servizi esposti. La tecnica SYN, detta anche half-open, permette di individuare le porte TCP aperte senza completare il three-way handshake. Il parametro `-T4` imposta un profilo temporale aggressivo, mentre `-A` abilita il riconoscimento del sistema operativo, l'identificazione dei servizi e delle relative versioni, gli script NSE predefiniti e il traceroute. Con `-v` possiamo seguire più nel dettaglio l'andamento della scansione.
 
-Non essendo stato specificato un intervallo di porte, Nmap ha esaminato le 1000 porte più comuni per ciascun protocollo.
+Non avendo indicato un intervallo specifico, Nmap ha esaminato le 1000 porte più comuni per ciascun protocollo, senza quindi effettuare una scansione completa di tutte le porte.
 
 #### Scan Output
 
@@ -88,12 +77,12 @@ Nmap done: 1 IP address (1 host up) scanned in 1125.95 seconds
 #### Scan Summary
 
 <p align="center">
-  <img src="images/recon-scan-summary.svg" alt="Nmap scan summary: TCP, UDP, duration and target" width="760">
+  <img src="images/recon-scan-summary.svg" alt="Nmap scan summary" width="760">
 </p>
 
 #### Technical Analysis
 
-La scansione ha confermato la raggiungibilità del target e identificato tre porte TCP aperte:
+La parte TCP della scansione ha restituito tre porte aperte, mentre le altre 997 sono risultate chiuse.
 
 | Port | State | Service | Version |
 | --- | --- | --- | --- |
@@ -101,71 +90,59 @@ La scansione ha confermato la raggiungibilità del target e identificato tre por
 | 22/tcp | Open | SSH | OpenSSH 8.2p1 Ubuntu 4ubuntu0.2 |
 | 80/tcp | Open | HTTP | Gunicorn |
 
-- **FTP (21/tcp):** servizio di trasferimento file; la scansione non dimostra la possibilità di accesso anonimo o autenticato.
-- **SSH (22/tcp):** servizio di accesso remoto. Il banner OpenSSH contiene un riferimento a Ubuntu, coerente con un target Linux.
-- **HTTP (80/tcp):** server Gunicorn, con titolo della pagina **Security Dashboard**. Lo script NSE ha riportato i metodi HEAD, OPTIONS e GET. La presenza del servizio web costituisce un punto di interesse per la successiva enumerazione.
+Sulla porta 21 troviamo vsftpd 3.0.3, un server FTP dedicato al trasferimento dei file. Al momento non sappiamo se accetti connessioni anonime o richieda credenziali. La porta 22 ospita invece OpenSSH 8.2p1, che permette l'accesso remoto al sistema. Il riferimento a Ubuntu nel banner è coerente con la natura Linux della macchina.
 
-**UDP scan:** 985 porte chiuse e 15 classificate `open|filtered`. Tale stato non conferma la presenza di servizi attivi: Nmap non è riuscito a distinguere porte aperte da porte filtrate. Durante la scansione sono stati registrati pacchetti senza risposta, incrementi del ritardo di invio e il raggiungimento del limite di ritrasmissione per almeno una porta.
+Il risultato che merita un approfondimento è quello della porta 80. Nmap ha riconosciuto Gunicorn e ha individuato una pagina dal titolo **Security Dashboard**. Questo ci offre un primo indizio sullo stack applicativo utilizzato dal target, oltre a suggerire la presenza di un'interfaccia web che sarà interessante esaminare.
 
-**OS detection:** il fingerprinting ha restituito possibili corrispondenze con Linux 5.x e MikroTik RouterOS 7.x. Si tratta di stime, non di un'identificazione certa della distribuzione o del kernel.
+La scansione UDP è stata decisamente più lenta. Nmap ha dovuto aumentare progressivamente il ritardo di invio delle sonde a causa delle risposte mancanti, fino a raggiungere in almeno un caso il limite di ritrasmissione. Delle 1000 porte esaminate, 985 sono risultate chiuse e 15 sono state classificate come `open|filtered`. Questa classificazione non dimostra che le porte siano effettivamente aperte, perché l'assenza di una risposta può dipendere anche da un filtro di rete.
 
-**Scan duration:** 1125.95 secondi (circa 18 minuti e 46 secondi), di cui 1001.72 secondi dedicati alla scansione UDP.
+Il riconoscimento del sistema operativo ha restituito possibili corrispondenze con Linux 5.x e MikroTik RouterOS 7.x. Non consideriamo queste informazioni come una conferma della distribuzione o della versione del kernel, dal momento che il fingerprinting di Nmap produce stime basate sulle risposte di rete.
+
+L'intera scansione è durata 1125,95 secondi, circa 18 minuti e 46 secondi, dei quali 1001,72 sono stati impiegati per la parte UDP.
 
 #### Attack Surface
 
 <p align="center">
-  <img src="images/recon-attack-surface.svg" alt="CAP attack surface: FTP 21/TCP, SSH 22/TCP, HTTP 80/TCP" width="760">
+  <img src="images/recon-attack-surface.svg" alt="CAP attack surface with FTP, SSH and HTTP" width="760">
 </p>
 
-#### Conclusion
-
-La ricognizione ha delineato la superficie di attacco iniziale del target: FTP, SSH e HTTP. I risultati costituiscono la base per la fase di Enumeration, senza dimostrare ancora la presenza di vulnerabilità sfruttabili.
+Abbiamo quindi individuato tre servizi TCP raggiungibili. La scansione ci permette di delineare la superficie di attacco iniziale, ma non è ancora sufficiente per affermare che uno di questi servizi sia vulnerabile.
 
 ### 01.2 — Gunicorn Web Server Fingerprinting
 
 #### Technology Overview
 
-Gunicorn (Green Unicorn) è un server HTTP applicativo open source scritto in Python, progettato per ambienti UNIX/Linux. Consente di esporre applicazioni Python attraverso HTTP, separando la gestione delle connessioni dalla logica applicativa.
+Tra i servizi emersi dalla scansione abbiamo deciso di approfondire Gunicorn, conosciuto anche come Green Unicorn. Si tratta di un server HTTP applicativo open source scritto in Python e progettato per sistemi UNIX/Linux. Viene comunemente utilizzato per rendere accessibili via HTTP applicazioni sviluppate con framework come Flask, Django, Bottle e Pyramid.
 
-| Parameter | Description |
-| --- | --- |
-| Software | Gunicorn — Green Unicorn |
-| Type | HTTP Application Server |
-| Language | Python |
-| Interface | WSGI (architettura tradizionale) |
-| Process model | Pre-fork workers |
-| Common frameworks | Flask, Django, Bottle, Pyramid |
-| Official website | [gunicorn.org](https://gunicorn.org/) |
-
-Gunicorn non è un framework web: Flask e Django, per esempio, definiscono routing, logica applicativa e gestione delle risorse, mentre il server applicativo gestisce lo scambio HTTP con i client. Il riconoscimento di Gunicorn suggerisce uno stack Python, ma non identifica il framework utilizzato.
+È importante non confondere Gunicorn con il framework che ospita. Un framework come Flask si occupa, per esempio, di associare gli URL alle funzioni dell'applicazione e di gestirne la logica, mentre Gunicorn riceve le connessioni HTTP e mette in comunicazione i client con l'applicazione Python. Il banner individuato sulla porta 80 suggerisce quindi uno stack Python, ma non ci permette ancora di stabilire quale framework sia stato utilizzato su CAP.
 
 #### WSGI — Web Server Gateway Interface
 
-WSGI è l'interfaccia software standardizzata dalla [PEP 3333](https://peps.python.org/pep-3333/) tra server e applicazione Python. Non è un protocollo di rete: il server interpreta la richiesta HTTP, prepara l'ambiente WSGI e invoca l'applicazione; quest'ultima restituisce stato, intestazioni e corpo della risposta tramite l'interfaccia prevista dalla specifica.
+Per comprendere il ruolo di Gunicorn occorre introdurre WSGI, l'interfaccia software standardizzata dalla [PEP 3333](https://peps.python.org/pep-3333/). WSGI definisce il modo in cui un server comunica con un'applicazione Python. Non è un protocollo di rete, ma un'interfaccia tra componenti software.
+
+Quando il server riceve una richiesta HTTP, ne interpreta il contenuto, prepara l'ambiente WSGI e invoca l'applicazione. Quest'ultima elabora la richiesta e restituisce lo stato HTTP, le intestazioni e il corpo della risposta secondo quanto previsto dall'interfaccia.
 
 <p align="center">
-  <img src="images/recon-gunicorn-wsgi.svg" alt="Typical Gunicorn deployment architecture" width="760">
+  <img src="images/recon-gunicorn-wsgi.svg" alt="Typical Gunicorn WSGI architecture" width="760">
 </p>
 
-*Fig. — Architettura WSGI tipica. L'eventuale reverse proxy e il framework non sono stati identificati sul target.*
+*Il diagramma rappresenta un'architettura tipica. Non abbiamo ancora verificato la presenza di un reverse proxy né identificato il framework della macchina CAP.*
 
 #### Pre-fork Worker Architecture
 
-Gunicorn adotta un modello a processi pre-fork. Il processo master (arbiter) supervisiona i worker, gestendone il ciclo di vita e il riavvio. I worker accettano le connessioni sul socket di ascolto condiviso ed elaborano direttamente le richieste; il master non agisce come intermediario HTTP per ogni connessione.
+Un altro aspetto interessante di Gunicorn è il modello a processi pre-fork. L'architettura prevede un processo principale, chiamato master o arbiter, che si occupa di supervisionare i worker, gestirne il ciclo di vita e riavviarli quando necessario. Sono i worker ad accettare le connessioni sul socket di ascolto condiviso e a elaborare le richieste HTTP, senza che il master debba fare da intermediario per ogni connessione.
 
 <p align="center">
   <img src="images/recon-gunicorn-workers.svg" alt="Gunicorn master and workers with shared listening socket" width="760">
 </p>
 
-| Worker model | Characteristics |
-| --- | --- |
-| Sync | Una richiesta alla volta per processo worker; modello predefinito tradizionale. |
-| Gthread | Thread multipli per worker, utili per la concorrenza I/O. |
-| Async | Worker asincroni, ad esempio Gevent, per gestire connessioni concorrenti e operazioni I/O. |
+Il comportamento del server varia a seconda del tipo di worker configurato. Nel modello sincrono tradizionale ogni worker elabora una richiesta alla volta. Con gthread, invece, ciascun worker può utilizzare più thread, mentre i worker asincroni, come Gevent, consentono di gestire connessioni concorrenti e operazioni di I/O secondo un modello differente.
 
-Il numero e la tipologia dei worker di CAP non sono determinabili dal risultato Nmap.
+Dai risultati della scansione non possiamo ricavare né il numero dei worker di CAP né la modalità con cui sono configurati.
 
 #### Fingerprinting Evidence — CAP
+
+Torniamo ora alle informazioni raccolte sulla porta 80.
 
 ```text
 80/tcp    open          http            Gunicorn
@@ -175,34 +152,21 @@ Il numero e la tipologia dei worker di CAP non sono determinabili dal risultato 
 |_http-title: Security Dashboard
 ```
 
-| Evidence | Interpretation |
-| --- | --- |
-| 80/tcp open | Servizio HTTP raggiungibile sulla porta 80. |
-| Server: gunicorn | Indizio di un server applicativo Python; il banner non identifica la versione. |
-| Security Dashboard | Titolo della risorsa web individuata, non prova della sua funzione effettiva. |
-| HEAD | Richiesta dei metadati della risorsa senza il corpo della risposta. |
-| OPTIONS | Richiesta di informazioni sulle opzioni di comunicazione HTTP. |
-| GET | Recupero di una rappresentazione della risorsa. |
+Il server risponde sulla porta HTTP standard e restituisce il banner `gunicorn`, senza esporre un numero di versione. Il titolo **Security Dashboard** ci fornisce un indizio sulla natura dell'applicazione, che dovrà comunque essere verificato osservandone il comportamento.
 
-I metodi riportati da Nmap si riferiscono alla risorsa analizzata e non costituiscono un inventario completo dei metodi ammessi su tutti gli endpoint.
+Lo script NSE ha inoltre rilevato i metodi HTTP HEAD, OPTIONS e GET. HEAD consente di ottenere le intestazioni della risposta senza riceverne il corpo, mentre OPTIONS fornisce informazioni sulle opzioni di comunicazione disponibili. GET viene normalmente utilizzato per recuperare una rappresentazione della risorsa richiesta. Queste informazioni riguardano la risorsa esaminata da Nmap e non dimostrano che gli stessi metodi siano gli unici disponibili nell'intera applicazione.
 
 #### Security Considerations
 
-Occorre distinguere la sicurezza del server Gunicorn dalla sicurezza dell'applicazione che esso ospita e della sua configurazione:
+Dal punto di vista della sicurezza, individuare il nome del server è soltanto il primo passo. Dobbiamo distinguere eventuali difetti del software Gunicorn dai problemi di configurazione del servizio e dalle vulnerabilità presenti nella logica dell'applicazione.
 
-- **Server software:** versione, aggiornamenti e corretta interpretazione del protocollo HTTP.
-- **Deployment:** eventuale reverse proxy, gestione delle connessioni, configurazione delle intestazioni inoltrate e privilegi del processo.
-- **Application layer:** autenticazione, autorizzazione, accesso alle risorse e validazione degli input. Sono aspetti da verificare, non vulnerabilità già osservate.
+La documentazione ufficiale raccomanda di utilizzare un reverse proxy negli ambienti di produzione, in particolare in presenza di worker sincroni. Anche la gestione delle intestazioni inoltrate e i privilegi con cui vengono eseguiti i processi sono aspetti importanti. Sul piano applicativo, invece, diventano rilevanti l'autenticazione, l'autorizzazione, il controllo degli accessi alle risorse e la validazione degli input.
 
-La documentazione ufficiale raccomanda un reverse proxy per le installazioni di produzione, in particolare con worker sincroni, e la corretta delimitazione delle sorgenti fidate delle intestazioni inoltrate.
+Nella ricerca documentale abbiamo preso in considerazione anche le segnalazioni [CVE-2024-1135](https://github.com/advisories/GHSA-w3h3-4rj7-4ph4) e [CVE-2024-6827](https://nvd.nist.gov/vuln/detail/CVE-2024-6827), entrambe relative a problemi di interpretazione delle richieste HTTP riconducibili alla categoria dell'HTTP request smuggling. In assenza della versione esatta di Gunicorn e di informazioni sulla configurazione del servizio, non abbiamo elementi per attribuire questi problemi alla macchina CAP. Si tratta di riferimenti documentali, non di vulnerabilità confermate da test sul target.
 
-A titolo di ricerca documentale, gli advisory pubblici [CVE-2024-1135](https://github.com/advisories/GHSA-w3h3-4rj7-4ph4) e [CVE-2024-6827](https://nvd.nist.gov/vuln/detail/CVE-2024-6827) descrivono problemi di interpretazione delle richieste HTTP (request smuggling) in specifiche versioni di Gunicorn. Non essendo nota la versione installata su CAP né la configurazione del servizio, tali segnalazioni non possono essere attribuite al target. Nessun test di vulnerabilità è stato eseguito in questa fase.
+A questo punto l'informazione più utile è la presenza di un'applicazione web verosimilmente sviluppata in Python. Rimangono da identificare il framework, la versione del server e l'architettura effettiva del deployment. Sarà il comportamento della Security Dashboard a permetterci di approfondire questi aspetti.
 
-#### Reconnaissance Assessment
-
-La presenza di Gunicorn orienta l'analisi verso un'applicazione web verosimilmente Python. La prossima fase dovrà documentare il comportamento effettivo della Security Dashboard. Restano non verificati framework, versione del server, reverse proxy, configurazione interna e vulnerabilità applicative.
-
-**Technical references:** [Gunicorn — Design](https://gunicorn.org/design/) · [Gunicorn — Deployment](https://gunicorn.org/deploy/) · [Gunicorn — Settings](https://gunicorn.org/reference/settings/) · [Python — PEP 3333](https://peps.python.org/pep-3333/).
+Per approfondire il funzionamento del server abbiamo riportato i riferimenti alla documentazione di Gunicorn ([Design](https://gunicorn.org/design/), [Deployment](https://gunicorn.org/deploy/), [Settings](https://gunicorn.org/reference/settings/)) e alla specifica Python [PEP 3333](https://peps.python.org/pep-3333/).
 
 ## 02. Enumeration
 
