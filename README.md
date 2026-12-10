@@ -8,10 +8,10 @@
 
 ### 01.1 — Scansione della rete e delle porte
 
-Abbiamo iniziato la ricognizione di CAP con Nmap 7.991 per individuare le porte aperte e i servizi esposti all'indirizzo `10.129.226.96`.
+Abbiamo iniziato la ricognizione di CAP con Nmap 7.991 per individuare le porte aperte e i servizi esposti all'indirizzo `10.129.242.225`.
 
 ```bash
-nmap -sS -sU -T4 -A -v 10.129.226.96
+nmap -sS -sU -T4 -A -v 10.129.242.225
 ```
 
 Con `-sS` e `-sU` abbiamo esaminato le 1000 porte TCP e le 1000 porte UDP più comuni. Il parametro `-T4` accelera la scansione, `-A` abilita il riconoscimento del sistema operativo e dei servizi, gli script NSE predefiniti e il traceroute, mentre `-v` aumenta il dettaglio dei risultati.
@@ -23,7 +23,7 @@ Estratto dei risultati originali:
 ```text
 Starting Nmap 7.991 ( https://nmap.org ) at 2026-11-29 11:47 -0500
 
-Nmap scan report for 10.129.226.96
+Nmap scan report for 10.129.242.225
 Host is up (0.097s latency).
 Not shown: 997 closed tcp ports (reset), 985 closed udp ports (port-unreach)
 PORT      STATE         SERVICE         VERSION
@@ -66,7 +66,7 @@ Service Info: OSs: Unix, Linux; CPE: cpe:/o:linux:linux_kernel
 TRACEROUTE (using port 53/tcp)
 HOP RTT      ADDRESS
 1   59.65 ms 10.10.14.1
-2   60.10 ms 10.129.226.96
+2   60.10 ms 10.129.242.225
 
 Nmap done: 1 IP address (1 host up) scanned in 1125.95 seconds
            Raw packets sent: 2550 (117.779KB) | Rcvd: 2103 (118.798KB)
