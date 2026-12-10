@@ -6,7 +6,7 @@
 
 ## 01. Ricognizione
 
-### 01.1 — Scansione della rete e delle porte
+### Scansione della rete e delle porte
 
 Abbiamo iniziato la ricognizione di CAP con Nmap 7.991 per individuare le porte aperte e i servizi esposti all'indirizzo `10.129.242.225`.
 
@@ -100,7 +100,7 @@ Nmap ipotizza Linux 5.x o MikroTik RouterOS 7.x, senza identificare con certezza
   <img src="images/recon-attack-surface.svg" alt="Superficie di attacco di CAP con FTP, SSH e HTTP" width="760">
 </p>
 
-### 01.2 — Identificazione del server web Gunicorn
+### Identificazione del server web Gunicorn
 
 #### Funzionamento di Gunicorn
 
@@ -146,7 +146,7 @@ Riferimenti alla documentazione di Gunicorn ([Architettura](https://gunicorn.org
 
 ## 02. Enumerazione
 
-### 02.1 — Identificazione delle tecnologie web con WhatWeb
+### Identificazione delle tecnologie web con WhatWeb
 
 Con la VPN HTB attiva, abbiamo analizzato la pagina principale del target:
 
@@ -162,7 +162,7 @@ http://10.129.242.225 [200 OK] Bootstrap, Country[RESERVED][ZZ], HTML5, HTTPServ
 
 La pagina risponde con HTTP 200 e presenta il titolo **Security Dashboard**. WhatWeb rileva Gunicorn e risorse frontend riconducibili a Bootstrap, jQuery 2.2.4 e Modernizr 2.8.3.min. Queste identificazioni non dimostrano da sole la presenza di vulnerabilità; il framework applicativo resta da verificare.
 
-### 02.2 — Ricerca di percorsi con Gobuster
+### Ricerca di percorsi con Gobuster
 
 Abbiamo cercato percorsi usando la wordlist locale `common.txt` di DIRB e 25 thread:
 
