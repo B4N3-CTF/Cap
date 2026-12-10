@@ -146,6 +146,46 @@ Riferimenti alla documentazione di Gunicorn ([Architettura](https://gunicorn.org
 
 ## 02. Enumerazione
 
+### 02.1 — Identificazione delle tecnologie web con WhatWeb
+
+Con la VPN HTB attiva, abbiamo analizzato la pagina principale del target:
+
+```bash
+whatweb --color=never http://10.129.242.225
+```
+
+Output ottenuto:
+
+```text
+http://10.129.242.225 [200 OK] Bootstrap, Country[RESERVED][ZZ], HTML5, HTTPServer[gunicorn], IP[10.129.242.225], JQuery[2.2.4], Modernizr[2.8.3.min], Script, Title[Security Dashboard], X-UA-Compatible[ie=edge]
+```
+
+La pagina risponde con HTTP 200 e presenta il titolo **Security Dashboard**. WhatWeb rileva Gunicorn e risorse frontend riconducibili a Bootstrap, jQuery 2.2.4 e Modernizr 2.8.3.min. Queste identificazioni non dimostrano da sole la presenza di vulnerabilità; il framework applicativo resta da verificare.
+
+### 02.2 — Ricerca di percorsi con Gobuster
+
+Abbiamo cercato percorsi usando la wordlist locale `common.txt` di DIRB e 25 thread:
+
+```bash
+gobuster dir -u http://10.129.242.225 -w /usr/share/wordlists/dirb/common.txt -t 25 -q --no-progress
+```
+
+La scansione è terminata con i seguenti risultati:
+
+```text
+data                 (Status: 302) [Size: 208] [--> http://10.129.242.225/]
+ip                   (Status: 200) [Size: 17455]
+netstat              (Status: 200) [Size: 30841]
+```
+
+| Percorso | Stato HTTP | Dimensione risposta | Osservazione |
+| --- | --- | --- | --- |
+| `/data` | 302 | 208 byte | Reindirizza alla pagina principale |
+| `/ip` | 200 | 17455 byte | Risorsa accessibile da esaminare |
+| `/netstat` | 200 | 30841 byte | Risorsa accessibile da esaminare |
+
+Il prossimo approfondimento consiste nell'esaminare il contenuto della dashboard e dei percorsi individuati. I nomi dei percorsi suggeriscono funzionalità di rete, ma il loro comportamento deve ancora essere verificato. La ricerca copre i nomi presenti nella wordlist utilizzata.
+
 ## 03. Analisi delle vulnerabilità
 
 ## 04. Sfruttamento delle vulnerabilità
