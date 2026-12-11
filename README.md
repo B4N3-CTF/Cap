@@ -8,13 +8,13 @@
 
 ### Scansione della rete e delle porte
 
-Abbiamo iniziato la ricognizione di CAP con Nmap 7.991 per individuare le porte aperte e i servizi esposti all'indirizzo `10.129.244.28`.
+La ricognizione di CAP è stata avviata con Nmap 7.991 per individuare le porte aperte e i servizi esposti all'indirizzo `10.129.244.28`.
 
 ```bash
 nmap -sS -sU -T4 -A -v 10.129.244.28
 ```
 
-Con `-sS` e `-sU` abbiamo esaminato le 1000 porte TCP e le 1000 porte UDP più comuni. Il parametro `-T4` accelera la scansione, `-A` abilita il riconoscimento del sistema operativo e dei servizi, gli script NSE predefiniti e il traceroute, mentre `-v` aumenta il dettaglio dei risultati.
+Con `-sS` e `-sU` sono state esaminate le 1000 porte TCP e le 1000 porte UDP più comuni. Il parametro `-T4` accelera la scansione, `-A` abilita il riconoscimento del sistema operativo e dei servizi, gli script NSE predefiniti e il traceroute, mentre `-v` aumenta il dettaglio dei risultati.
 
 #### Risultati della scansione
 
@@ -88,7 +88,7 @@ La parte TCP della scansione ha restituito tre porte aperte, mentre le altre 997
 | 22/tcp | Aperta | SSH | OpenSSH 8.2p1 Ubuntu 4ubuntu0.2 |
 | 80/tcp | Aperta | HTTP | Gunicorn |
 
-Sulla porta 21 troviamo vsftpd, mentre sulla 22 è attivo OpenSSH. La porta 80 espone Gunicorn e una pagina intitolata **Security Dashboard**, sulla quale concentriamo il nostro approfondimento.
+Sulla porta 21 è in esecuzione vsftpd, sulla 22 OpenSSH. La porta 80 espone Gunicorn e una pagina intitolata **Security Dashboard**, oggetto dell'analisi successiva.
 
 Delle 1000 porte UDP, 985 risultano chiuse e 15 sono classificate come `open|filtered`: l'assenza di risposta non permette di distinguere una porta aperta da una filtrata.
 
@@ -114,7 +114,7 @@ Gunicorn utilizza tradizionalmente WSGI, l'interfaccia definita dalla [PEP 3333]
   <img src="images/recon-gunicorn-wsgi.svg" alt="Architettura WSGI tipica di Gunicorn" width="760">
 </p>
 
-*Il diagramma rappresenta un'architettura tipica. Non abbiamo ancora verificato la presenza di un proxy inverso né identificato il framework della macchina CAP.*
+*Il diagramma rappresenta un'architettura tipica. La presenza di un proxy inverso e il framework usato da CAP non sono ancora stati verificati.*
 
 #### Architettura a processi pre-fork
 
@@ -148,7 +148,7 @@ Riferimenti alla documentazione di Gunicorn ([Architettura](https://gunicorn.org
 
 ### Identificazione delle tecnologie web con WhatWeb
 
-Con la VPN HTB attiva, abbiamo analizzato la pagina principale del target:
+Con la VPN HTB attiva, è stata analizzata la pagina principale del target:
 
 ```bash
 whatweb --color=never http://10.129.244.28
@@ -164,7 +164,7 @@ La pagina risponde con HTTP 200 e presenta il titolo **Security Dashboard**. Wha
 
 ### Ricerca di percorsi con Gobuster
 
-Abbiamo cercato percorsi usando la wordlist locale `common.txt` di DIRB e 25 thread:
+La ricerca dei percorsi è stata eseguita con la wordlist locale `common.txt` di DIRB e 25 thread:
 
 ```bash
 gobuster dir -u http://10.129.244.28 -w /usr/share/wordlists/dirb/common.txt -t 25 -q --no-progress
@@ -184,11 +184,11 @@ netstat              (Status: 200) [Size: 30841]
 | `/ip` | 200 | 17455 byte | Risorsa accessibile da esaminare |
 | `/netstat` | 200 | 30841 byte | Risorsa accessibile da esaminare |
 
-La ricerca copre i nomi presenti nella wordlist utilizzata. Proseguiamo con l'esame della dashboard per comprendere le funzionalità esposte dall'applicazione.
+La ricerca copre i nomi presenti nella wordlist utilizzata. L'esame della dashboard permette di comprendere le funzionalità esposte dall'applicazione.
 
 ### Analisi della Security Dashboard con Burp Suite
 
-Abbiamo inviato tramite Burp Suite una richiesta alla pagina principale, senza credenziali né cookie di sessione:
+Tramite Burp Suite è stata inviata una richiesta alla pagina principale, senza credenziali né cookie di sessione:
 
 ```http
 GET / HTTP/1.1
@@ -227,7 +227,7 @@ Nell'area del profilo compare il nome **Nathan**, anche nella risposta alla rich
 
 ### Inventario di servizi e software con versioni
 
-Abbiamo eseguito una scansione completa delle porte TCP con Nmap (`-p- -sV -sC`) e verificato il sistema via SSH con le credenziali recuperate dal PCAP.
+È stata eseguita una scansione completa delle porte TCP con Nmap (`-p- -sV -sC`) e il sistema è stato verificato via SSH con le credenziali recuperate dal PCAP.
 
 #### Servizi esposti
 
@@ -270,17 +270,17 @@ Systemd riporta attivi anche `cron`, `rsyslog`, `snapd`, `open-vm-tools`, `syste
 
 ### Sospetto IDOR nella funzionalità PCAP
 
-La dashboard espone la funzione **Security Snapshot**, che avvia una cattura del traffico e la rende scaricabile. Modificando l'identificativo associato alla cattura nella richiesta HTTP, abbiamo ottenuto PCAP di sessioni precedenti.
+La dashboard espone la funzione **Security Snapshot**, che avvia una cattura del traffico e la rende scaricabile. Modificando l'identificativo associato alla cattura nella richiesta HTTP, è stato possibile scaricare PCAP di sessioni precedenti.
 
 Questo comportamento suggerisce una vulnerabilità **IDOR (Insecure Direct Object Reference)**: l'applicazione sembra usare un ID fornito dal client per selezionare la cattura senza applicare un controllo di autorizzazione adeguato alla risorsa. La prova pratica è l'accesso a file appartenenti a catture precedenti cambiando l'ID. La causa precisa lato applicazione non è stata verificata sul codice sorgente.
 
-Il rischio è l'esposizione di traffico e dati di altri utenti. In questo caso una cattura conteneva credenziali FTP in chiaro, che abbiamo poi riutilizzato per accedere al sistema.
+Il rischio è l'esposizione di traffico e dati di altri utenti. In questo caso una cattura conteneva credenziali FTP in chiaro, poi riutilizzate per accedere al sistema.
 
 ## 04. Sfruttamento delle vulnerabilità
 
 ### Recupero e analisi dei PCAP
 
-Abbiamo scaricato le catture associate agli ID da 0 a 5 e le abbiamo salvate localmente in `/home/kali/CTFs/CAP/Analy/`. Per controllare rapidamente il contenuto abbiamo usato TShark, incluso in Wireshark:
+Le catture associate agli ID da 0 a 5 sono state salvate localmente in `/home/kali/CTFs/CAP/Analy/`. Per controllarne il contenuto è stato usato TShark, incluso in Wireshark:
 
 ```bash
 for f in /home/kali/CTFs/CAP/Analy/*.pcap; do
@@ -289,18 +289,18 @@ for f in /home/kali/CTFs/CAP/Analy/*.pcap; do
 done
 ```
 
-I file `1.pcap`, `2.pcap` e `3.pcap` erano vuoti. I file `4.pcap` e `5.pcap` contenevano traffico TCP/HTTP senza header HTTP Authorization o richieste POST. In `0.pcap` abbiamo trovato traffico HTTP e FTP, incluso un login FTP riuscito.
+I file `1.pcap`, `2.pcap` e `3.pcap` erano vuoti. I file `4.pcap` e `5.pcap` contenevano traffico TCP/HTTP senza header HTTP Authorization o richieste POST. In `0.pcap` è stato rilevato traffico HTTP e FTP, incluso un login FTP riuscito.
 
 ### Estrazione delle credenziali FTP
 
-Abbiamo filtrato i pacchetti FTP di autenticazione:
+I pacchetti di autenticazione FTP sono stati filtrati con:
 
 ```bash
 tshark -n -r /home/kali/CTFs/CAP/Analy/0.pcap \
   -Y 'ftp.request.command == "USER" || ftp.request.command == "PASS" || ftp.response.code == 230'
 ```
 
-Nel flusso TCP 3 abbiamo osservato i pacchetti 36 (`USER`), 40 (`PASS`) e 42 (`230 Login successful`). Poiché FTP trasmette questi comandi in chiaro, la cattura rivela:
+Nel flusso TCP 3 compaiono i pacchetti 36 (`USER`), 40 (`PASS`) e 42 (`230 Login successful`). Poiché FTP trasmette questi comandi in chiaro, la cattura rivela:
 
 | Campo | Valore |
 | --- | --- |
@@ -319,7 +319,7 @@ Lo screenshot seguente mostra i pacchetti in Wireshark con marcatori sulle due r
 
 ### Login FTP come nathan
 
-Abbiamo provato le credenziali sul servizio FTP identificato sulla porta 21:
+Le credenziali sono state provate sul servizio FTP identificato sulla porta 21:
 
 ```text
 ftp 10.129.244.28
@@ -340,7 +340,7 @@ ssh nathan@10.129.244.28
 
 ## 06. Acquisizione della flag utente
 
-Dalla sessione FTP abbiamo scaricato il file:
+Dalla sessione FTP è stato scaricato il file:
 
 ```text
 RETR user.txt
@@ -351,7 +351,7 @@ RETR user.txt
 
 ### Enumerazione delle capabilities
 
-Dalla shell SSH di `nathan` abbiamo controllato le capabilities assegnate agli eseguibili. Il controllo mirato degli interpreti Python ha restituito:
+Dalla shell SSH di `nathan` sono state controllate le capabilities assegnate agli eseguibili. Il controllo mirato degli interpreti Python ha restituito:
 
 ```bash
 getcap /usr/bin/python* /usr/local/bin/python* 2>/dev/null
@@ -367,7 +367,7 @@ La capability `CAP_SETUID` permette al processo di cambiare il proprio UID. GTFO
 
 ### Ottenimento di una shell con UID 0
 
-Abbiamo verificato la capability eseguendo Python 3.8 direttamente:
+La capability è stata verificata eseguendo direttamente Python 3.8:
 
 ```bash
 /usr/bin/python3.8 -c 'import os; os.setuid(0); os.system("id")'
@@ -377,7 +377,7 @@ L'output ha confermato `uid=0(root)`. In questa esecuzione il gruppo effettivo �
 
 ## 08. Acquisizione della flag di root
 
-Con UID 0 abbiamo letto `/root/root.txt`:
+Con UID 0 è stato letto `/root/root.txt`:
 
 ```text
 83b3635a97f94c7495fc5ad0eb6d263e
