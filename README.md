@@ -260,7 +260,22 @@ Nel flusso TCP identificato da TShark con indice **3**, abbiamo rilevato:
 | 40 | `PASS` | Invio della password |
 | 42 | `230` | Il server conferma il login riuscito |
 
-FTP trasmette i comandi di autenticazione in chiaro. La cattura contiene quindi uno scambio di credenziali accettato dal servizio FTP al momento della registrazione. I valori sono omessi dal writeup. Questo risultato non dimostra che le stesse credenziali siano ancora valide o utilizzabili su altri servizi.
+FTP trasmette i comandi di autenticazione in chiaro. In `0.pcap` abbiamo individuato le seguenti credenziali, leggibili anche nello screenshot di Wireshark:
+
+| Campo | Valore |
+| --- | --- |
+| Username | `nathan` |
+| Password | `Buck3tH4TF0RM3!` |
+
+Il client invia `USER nathan`, poi il comando `PASS` con la password riportata sopra. Il server risponde **`230 Login successful.`**, confermando che l'autenticazione FTP è riuscita al momento della cattura.
+
+<p align="center">
+  <img src="images/wireshark-ftp-credentials.png" alt="Wireshark: credenziali FTP in chiaro in 0.pcap e risposta 230 Login successful" width="1100">
+</p>
+
+*Screenshot di Wireshark fornito durante la challenge: nella colonna Info sono visibili username, password e conferma del login FTP.*
+
+La cattura documenta un accesso FTP riuscito; la validità attuale delle credenziali e il loro eventuale riutilizzo su altri servizi restano da verificare.
 
 L'accessibilità di una cattura precedente rende concreto il rischio di esposizione di dati sensibili associato alla sospetta IDOR.
 
