@@ -457,10 +457,6 @@ La compromissione è stata possibile concatenando l'accesso a catture precedenti
 <td><a href="https://gtfobins.org/gtfobins/python/"><strong>GTFOBins: Python</strong></a></td>
 <td>Riferimento per l'abuso di Python con <code>CAP_SETUID</code>.</td>
 </tr>
-<tr>
-<td><a href="https://github.com/peass-ng/PEASS-ng"><strong>PEASS-ng / LinPEAS</strong></a></td>
-<td>Enumerazione automatizzata per l'escalation locale Linux.</td>
-</tr>
 </tbody>
 </table>
 </div>
