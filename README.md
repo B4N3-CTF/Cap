@@ -237,6 +237,33 @@ I PCAP possono contenere indirizzi, dettagli dei servizi e dati applicativi, inc
 
 Per completare la documentazione della prova, annoteremo il percorso esatto della richiesta, gli ID provati e le risposte ottenute.
 
+### Analisi locale delle catture PCAP
+
+Abbiamo analizzato con **TShark**, il componente da riga di comando di Wireshark, i sei file scaricati nella cartella locale `/home/kali/CTFs/CAP/Analy/`.
+
+| File | Pacchetti | Risultato |
+| --- | --- | --- |
+| `0.pcap` | 72 | Traffico HTTP e FTP; scambio di autenticazione FTP con esito positivo |
+| `1.pcap` | 0 | Cattura vuota |
+| `2.pcap` | 0 | Cattura vuota |
+| `3.pcap` | 0 | Cattura vuota |
+| `4.pcap` | 7439 | Traffico TCP/HTTP; nessun header HTTP Authorization o richiesta POST rilevato |
+| `5.pcap` | 6339 | Traffico TCP/HTTP; nessun header HTTP Authorization o richiesta POST rilevato |
+
+#### Autenticazione FTP in chiaro in 0.pcap
+
+Nel flusso TCP identificato da TShark con indice **3**, abbiamo rilevato:
+
+| Pacchetto | Comando o codice FTP | Significato |
+| --- | --- | --- |
+| 36 | `USER` | Invio del nome utente |
+| 40 | `PASS` | Invio della password |
+| 42 | `230` | Il server conferma il login riuscito |
+
+FTP trasmette i comandi di autenticazione in chiaro. La cattura contiene quindi uno scambio di credenziali accettato dal servizio FTP al momento della registrazione. I valori sono omessi dal writeup. Questo risultato non dimostra che le stesse credenziali siano ancora valide o utilizzabili su altri servizi.
+
+L'accessibilità di una cattura precedente rende concreto il rischio di esposizione di dati sensibili associato alla sospetta IDOR.
+
 ## 04. Sfruttamento delle vulnerabilità
 
 ## 05. Accesso iniziale
