@@ -225,8 +225,6 @@ La dashboard presenta inoltre tre riquadri: **Security Events**, **Failed Login 
 
 Nell'area del profilo compare il nome **Nathan**, anche nella risposta alla richiesta priva di cookie. Lo annotiamo come possibile indizio per l'enumerazione degli utenti: il solo nome nell'interfaccia non conferma l'esistenza di un account di sistema né una sessione autenticata.
 
-L'accessibilità della pagina principale senza autenticazione è un comportamento osservato; per stabilire se vi sia un'esposizione indebita di dati occorre verificare le singole funzionalità e i relativi controlli di accesso. Il prossimo approfondimento riguarda **Security Snapshot**, per comprendere come vengono generate, identificate e rese disponibili le catture di traffico.
-
 ## 03. Analisi delle vulnerabilità
 
 ## 04. Sfruttamento delle vulnerabilità
