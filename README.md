@@ -142,8 +142,6 @@ Nmap identifica Gunicorn, senza indicarne la versione, e rileva i metodi HEAD, O
 
 La versione di Gunicorn e la configurazione del servizio non sono ancora note, quindi non possiamo attribuire al server vulnerabilità specifiche. L'analisi della Security Dashboard ci permetterà di valutare il funzionamento dell'applicazione e i suoi controlli di accesso.
 
-Riferimenti alla documentazione di Gunicorn ([Architettura](https://gunicorn.org/design/), [Installazione in produzione](https://gunicorn.org/deploy/), [Configurazione](https://gunicorn.org/reference/settings/)) e alla specifica Python [PEP 3333](https://peps.python.org/pep-3333/).
-
 ## 02. Enumerazione
 
 ### Identificazione delle tecnologie web con WhatWeb
