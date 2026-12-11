@@ -295,7 +295,11 @@ Password: Buck3tH4TF0RM3!
 230 Login successful.
 ```
 
-Il server ha confermato il login e ha collocato la sessione in `/home/nathan`. Il comando FTP `LIST` ha mostrato `user.txt`; il file conteneva la prima flag della challenge, cioè la flag utente.
+Il server ha confermato il login e ha collocato la sessione in `/home/nathan`. Il comando FTP `LIST` ha mostrato `user.txt`; il file conteneva la prima flag della challenge, cioè la flag utente:
+
+```text
+58d8f9a18e4b800553a35224d8903a05
+```
 
 ### Accesso SSH
 
