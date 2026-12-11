@@ -416,7 +416,7 @@ La compromissione è stata possibile concatenando l'accesso a catture precedenti
 
 ## Strumenti e riferimenti
 
-<div align="center">
+<div align="left">
 <table width="100%">
 <thead>
 <tr>
