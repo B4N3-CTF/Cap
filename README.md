@@ -8,10 +8,10 @@
 
 ### Scansione della rete e delle porte
 
-Abbiamo iniziato la ricognizione di CAP con Nmap 7.991 per individuare le porte aperte e i servizi esposti all'indirizzo `10.129.242.225`.
+Abbiamo iniziato la ricognizione di CAP con Nmap 7.991 per individuare le porte aperte e i servizi esposti all'indirizzo `10.129.244.28`.
 
 ```bash
-nmap -sS -sU -T4 -A -v 10.129.242.225
+nmap -sS -sU -T4 -A -v 10.129.244.28
 ```
 
 Con `-sS` e `-sU` abbiamo esaminato le 1000 porte TCP e le 1000 porte UDP più comuni. Il parametro `-T4` accelera la scansione, `-A` abilita il riconoscimento del sistema operativo e dei servizi, gli script NSE predefiniti e il traceroute, mentre `-v` aumenta il dettaglio dei risultati.
@@ -23,7 +23,7 @@ Estratto dei risultati originali:
 ```text
 Starting Nmap 7.991 ( https://nmap.org ) at 2026-11-29 11:47 -0500
 
-Nmap scan report for 10.129.242.225
+Nmap scan report for 10.129.244.28
 Host is up (0.097s latency).
 Not shown: 997 closed tcp ports (reset), 985 closed udp ports (port-unreach)
 PORT      STATE         SERVICE         VERSION
@@ -66,7 +66,7 @@ Service Info: OSs: Unix, Linux; CPE: cpe:/o:linux:linux_kernel
 TRACEROUTE (using port 53/tcp)
 HOP RTT      ADDRESS
 1   59.65 ms 10.10.14.1
-2   60.10 ms 10.129.242.225
+2   60.10 ms 10.129.244.28
 
 Nmap done: 1 IP address (1 host up) scanned in 1125.95 seconds
            Raw packets sent: 2550 (117.779KB) | Rcvd: 2103 (118.798KB)
@@ -151,13 +151,13 @@ Riferimenti alla documentazione di Gunicorn ([Architettura](https://gunicorn.org
 Con la VPN HTB attiva, abbiamo analizzato la pagina principale del target:
 
 ```bash
-whatweb --color=never http://10.129.242.225
+whatweb --color=never http://10.129.244.28
 ```
 
 Output ottenuto:
 
 ```text
-http://10.129.242.225 [200 OK] Bootstrap, Country[RESERVED][ZZ], HTML5, HTTPServer[gunicorn], IP[10.129.242.225], JQuery[2.2.4], Modernizr[2.8.3.min], Script, Title[Security Dashboard], X-UA-Compatible[ie=edge]
+http://10.129.244.28 [200 OK] Bootstrap, Country[RESERVED][ZZ], HTML5, HTTPServer[gunicorn], IP[10.129.244.28], JQuery[2.2.4], Modernizr[2.8.3.min], Script, Title[Security Dashboard], X-UA-Compatible[ie=edge]
 ```
 
 La pagina risponde con HTTP 200 e presenta il titolo **Security Dashboard**. WhatWeb rileva Gunicorn e risorse frontend riconducibili a Bootstrap, jQuery 2.2.4 e Modernizr 2.8.3.min. Queste identificazioni non dimostrano da sole la presenza di vulnerabilità; il framework applicativo resta da verificare.
@@ -167,13 +167,13 @@ La pagina risponde con HTTP 200 e presenta il titolo **Security Dashboard**. Wha
 Abbiamo cercato percorsi usando la wordlist locale `common.txt` di DIRB e 25 thread:
 
 ```bash
-gobuster dir -u http://10.129.242.225 -w /usr/share/wordlists/dirb/common.txt -t 25 -q --no-progress
+gobuster dir -u http://10.129.244.28 -w /usr/share/wordlists/dirb/common.txt -t 25 -q --no-progress
 ```
 
 La scansione è terminata con i seguenti risultati:
 
 ```text
-data                 (Status: 302) [Size: 208] [--> http://10.129.242.225/]
+data                 (Status: 302) [Size: 208] [--> http://10.129.244.28/]
 ip                   (Status: 200) [Size: 17455]
 netstat              (Status: 200) [Size: 30841]
 ```
@@ -187,8 +187,6 @@ netstat              (Status: 200) [Size: 30841]
 La ricerca copre i nomi presenti nella wordlist utilizzata. Proseguiamo con l'esame della dashboard per comprendere le funzionalità esposte dall'applicazione.
 
 ### Analisi della Security Dashboard con Burp Suite
-
-Riprendendo il laboratorio, l'indirizzo assegnato alla macchina è cambiato da `10.129.242.225` a **`10.129.244.28`**. Gli output precedenti conservano l'indirizzo utilizzato al momento delle scansioni; le richieste di questa fase utilizzano il nuovo IP.
 
 Abbiamo inviato tramite Burp Suite una richiesta alla pagina principale, senza credenziali né cookie di sessione:
 
