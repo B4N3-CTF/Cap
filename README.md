@@ -328,39 +328,62 @@ L'output ha identificato:
 
 ## 06. Elevazione dei privilegi
 
-### Enumerazione delle capabilities
+### Enumerazione locale e scelta della pista
 
-Dalla shell SSH dell'utente `nathan` sono state controllate le capabilities assegnate agli interpreti Python. Il comando utilizzato è:
+Dopo l'accesso SSH come `nathan`, la ricerca della via di escalation è stata impostata come una normale enumerazione locale. Prima sono state raccolte l'identità dell'utente, le socket in ascolto e i servizi attivi:
 
 ```bash
-getcap /usr/bin/python* /usr/local/bin/python* 2>/dev/null
+id
+ss -lntup
+systemctl --type=service --state=running --no-pager
 ```
 
-Il comando `getcap` legge le Linux capabilities associate ai file. I due percorsi contengono rispettivamente gli interpreti installati in `/usr/bin` e in `/usr/local/bin`; il carattere `*` include le diverse varianti del nome, come `python3.8`. La redirezione `2>/dev/null` elimina soltanto gli eventuali messaggi di errore relativi a file o percorsi non presenti.
+Questi controlli hanno confermato che la shell apparteneva a `nathan`, che i servizi esposti erano quelli già individuati da Nmap e che non emergeva, da queste informazioni, un accesso amministrativo diretto. In una verifica locale sono poi state considerate le principali superfici di escalation: privilegi `sudo`, file SUID, cron e Linux capabilities. Le capabilities sono state controllate perché possono assegnare a un singolo eseguibile privilegi speciali anche quando l'utente che lo avvia non è root.
+
+La ricerca generale nei percorsi che normalmente contengono gli eseguibili è stata eseguita con:
+
+```bash
+getcap -r /usr/bin /usr/local/bin 2>/dev/null
+```
 
 Output completo:
 
 ```text
 /usr/bin/python3.8 = cap_setuid,cap_net_bind_service+eip
+/usr/bin/ping = cap_net_raw+ep
+/usr/bin/traceroute6.iputils = cap_net_raw+ep
+/usr/bin/mtr-packet = cap_net_raw+ep
 ```
 
-La riga indica che `/usr/bin/python3.8` possiede due capabilities abilitate:
+Questo risultato ha ristretto la ricerca. `CAP_NET_RAW` su `ping`, `traceroute6.iputils` e `mtr-packet` serve alle operazioni di rete a basso livello e non indicava subito una strada verso UID 0. Al contrario, `CAP_SETUID` assegnata a un interprete Python è direttamente collegata alla possibilità di cambiare l'identificativo dell'utente del processo. Per questo motivo è stato eseguito un controllo mirato:
+
+```bash
+getcap /usr/bin/python* /usr/local/bin/python* 2>/dev/null
+```
+
+Il carattere `*` include le diverse varianti del nome, come `python3.8`. La redirezione `2>/dev/null` elimina soltanto gli eventuali messaggi di errore relativi a file o percorsi non presenti.
+
+Output completo del controllo mirato:
+
+```text
+/usr/bin/python3.8 = cap_setuid,cap_net_bind_service+eip
+```
+
+La riga indica che `/usr/bin/python3.8` possiede:
 
 - `cap_setuid`: consente al processo di modificare il proprio user ID, inclusa l'impostazione di UID 0;
 - `cap_net_bind_service`: consente di aprire porte TCP o UDP inferiori a 1024 senza essere root;
 - `+eip`: la capability è presente nei set effective, permitted e inheritable del file.
 
-La capability `CAP_SETUID` permette al processo di cambiare il proprio UID. GTFOBins documenta che Python con questa capability può chiamare `os.setuid(0)` e avviare comandi come root ([GTFOBins: Python — Capabilities](https://gtfobins.org/gtfobins/python/)).
+### Verifica della procedura documentata da GTFOBins
 
-### Ottenimento di una shell con UID 0
-
-La capability è stata verificata eseguendo direttamente Python 3.8:
+GTFOBins documenta che Python con `CAP_SETUID` può chiamare `os.setuid(0)` e avviare comandi con UID root ([GTFOBins: Python — Capabilities](https://gtfobins.org/gtfobins/python/)). La procedura è stata verificata eseguendo direttamente Python 3.8:
 
 ```bash
 /usr/bin/python3.8 -c 'import os; os.setuid(0); os.system("id")'
 ```
 
-L'output ha confermato `uid=0(root)`. In questa esecuzione il gruppo effettivo è rimasto `nathan`, ma l'UID 0 ha dato i privilegi necessari per leggere la flag root.
+L'output ha confermato `uid=0(root)`. In questa esecuzione il gruppo effettivo è rimasto `nathan`, ma l'UID 0 ha fornito i privilegi necessari per leggere la flag root.
 
 ## 07. Acquisizione della flag di root
 
