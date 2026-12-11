@@ -416,12 +416,51 @@ La compromissione è stata possibile concatenando l'accesso a catture precedenti
 
 ## Strumenti e riferimenti
 
-- **Nmap** — scansione porte e riconoscimento servizi.
-- **WhatWeb** — identificazione delle tecnologie web.
-- **Gobuster** — enumerazione dei percorsi HTTP.
-- **Burp Suite** — ispezione e modifica delle richieste HTTP.
-- **Wireshark / TShark** — analisi dei PCAP e del flusso FTP.
-- **SSH / FTP** — accesso ai servizi con le credenziali recuperate.
-- **getcap** — enumerazione delle Linux capabilities.
-- [GTFOBins: Python](https://gtfobins.org/gtfobins/python/) — riferimento per l'abuso di Python con `CAP_SETUID`.
-- [PEASS-ng / LinPEAS](https://github.com/peass-ng/PEASS-ng) — enumerazione automatizzata per escalation locale Linux.
+<div align="center">
+<table>
+<thead>
+<tr>
+<th>Strumento</th>
+<th>Utilizzo nella challenge</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Nmap</strong></td>
+<td>Scansione delle porte e riconoscimento dei servizi.</td>
+</tr>
+<tr>
+<td><strong>WhatWeb</strong></td>
+<td>Identificazione delle tecnologie web.</td>
+</tr>
+<tr>
+<td><strong>Gobuster</strong></td>
+<td>Enumerazione dei percorsi HTTP.</td>
+</tr>
+<tr>
+<td><strong>Burp Suite</strong></td>
+<td>Ispezione e modifica delle richieste HTTP.</td>
+</tr>
+<tr>
+<td><strong>Wireshark / TShark</strong></td>
+<td>Analisi dei PCAP e del flusso FTP.</td>
+</tr>
+<tr>
+<td><strong>SSH / FTP</strong></td>
+<td>Accesso ai servizi con le credenziali recuperate.</td>
+</tr>
+<tr>
+<td><strong>getcap</strong></td>
+<td>Enumerazione delle Linux capabilities.</td>
+</tr>
+<tr>
+<td><a href="https://gtfobins.org/gtfobins/python/"><strong>GTFOBins: Python</strong></a></td>
+<td>Riferimento per l'abuso di Python con <code>CAP_SETUID</code>.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/peass-ng/PEASS-ng"><strong>PEASS-ng / LinPEAS</strong></a></td>
+<td>Enumerazione automatizzata per l'escalation locale Linux.</td>
+</tr>
+</tbody>
+</table>
+</div>
