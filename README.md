@@ -94,6 +94,16 @@ Delle 1000 porte UDP, 985 risultano chiuse e 15 sono classificate come `open|fil
 
 Nmap ipotizza Linux 5.x o MikroTik RouterOS 7.x, senza identificare con certezza la versione del sistema operativo.
 
+### Sistema operativo e kernel
+
+L'identificazione iniziale di Nmap è stata completata con la verifica eseguita dopo l'accesso SSH:
+
+| Componente | Versione |
+| --- | --- |
+| Sistema operativo | Ubuntu 20.04.2 LTS (Focal Fossa) |
+| Kernel attivo | Linux 5.4.0-80-generic, x86-64 |
+
+
 #### Superficie di attacco
 
 <p align="center">
@@ -222,47 +232,6 @@ La dashboard presenta inoltre tre riquadri: **Security Events**, **Failed Login 
 #### Nome visualizzato e controlli di accesso
 
 Nell'area del profilo compare il nome **Nathan**, anche nella risposta alla richiesta priva di cookie. Lo annotiamo come possibile indizio per l'enumerazione degli utenti, il solo nome nell'interfaccia non conferma l'esistenza di un account di sistema né una sessione autenticata.
-
-### Inventario di servizi e software con versioni
-
-È stata eseguita una scansione completa delle porte TCP con Nmap (`-p- -sV -sC`) e il sistema è stato verificato via SSH con le credenziali recuperate dal PCAP.
-
-#### Servizi esposti
-
-| Porta | Servizio | Versione rilevata |
-| --- | --- | --- |
-| 21/tcp | FTP | vsftpd 3.0.3 |
-| 22/tcp | SSH | OpenSSH 8.2p1 Ubuntu 4ubuntu0.2 |
-| 80/tcp | HTTP | Gunicorn 20.1.0 |
-
-La scansione completa non ha rilevato altre porte TCP aperte.
-
-#### Sistema operativo e kernel
-
-| Componente | Versione |
-| --- | --- |
-| Sistema operativo | Ubuntu 20.04.2 LTS (Focal Fossa) |
-| Kernel attivo | Linux 5.4.0-80-generic, x86_64 |
-| Python | 3.8.5 |
-| OpenSSL | 1.1.1f |
-
-#### Applicazione web e dipendenze Python
-
-Il servizio `analyzer.service` avvia Gunicorn dalla directory `/var/www/html` come utente `nathan`, in ascolto su `0.0.0.0:80`. I pacchetti Python installati includono:
-
-| Componente | Versione |
-| --- | --- |
-| Gunicorn | 20.1.0 |
-| Flask | 2.0.0 |
-| Flask-Limiter | 1.4 |
-| Werkzeug | 2.0.0 |
-| Jinja2 | 3.0.0 |
-| itsdangerous | 2.0.0 |
-| dpkt | 1.9.5 |
-
-#### Altri servizi di sistema attivi
-
-Systemd riporta attivi anche `cron`, `rsyslog`, `snapd`, `open-vm-tools`, `systemd-networkd`, `systemd-resolved` e `systemd-timesyncd`. La verifica delle socket in ascolto conferma le porte 21, 22 e 80, oltre al resolver locale sulla porta 53 e DHCP sulla porta UDP 68.
 
 ## 03. Analisi delle vulnerabilità
 
