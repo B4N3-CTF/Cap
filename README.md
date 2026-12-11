@@ -96,7 +96,16 @@ Nmap ipotizza Linux 5.x o MikroTik RouterOS 7.x, senza identificare con certezza
 
 ### Identificazione del sistema operativo con Nmap
 
-Durante la ricognizione iniziale, Nmap ha stimato un sistema Linux con kernel della famiglia 5.x. In questa fase non è stata ancora determinata la distribuzione esatta né la versione precisa del kernel.
+La scansione Nmap iniziale ha prodotto questi indizi sul sistema operativo:
+
+```text
+Device type: general purpose|router
+Running: Linux 5.X, MikroTik RouterOS 7.X
+OS details: Linux 5.0 - 5.14, MikroTik RouterOS 7.2 - 7.5
+Service Info: OSs: Unix, Linux
+```
+
+Nmap ha quindi riconosciuto una possibile piattaforma Linux, ma ha lasciato aperta anche l'ipotesi di MikroTik RouterOS. Si tratta di un fingerprint basato sulle risposte di rete, non di una conferma della distribuzione installata. In questa fase non erano ancora note né la distribuzione esatta né la versione precisa del kernel; questi dati sono stati verificati soltanto dopo l'accesso SSH.
 
 
 #### Superficie di attacco
