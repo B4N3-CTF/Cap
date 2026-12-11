@@ -351,17 +351,25 @@ RETR user.txt
 
 ### Enumerazione delle capabilities
 
-Dalla shell SSH di `nathan` sono state controllate le capabilities assegnate agli eseguibili. Il controllo mirato degli interpreti Python ha restituito:
+Dalla shell SSH dell'utente `nathan` sono state controllate le capabilities assegnate agli interpreti Python. Il comando utilizzato è:
 
 ```bash
 getcap /usr/bin/python* /usr/local/bin/python* 2>/dev/null
 ```
 
-Output rilevante:
+Il comando `getcap` legge le Linux capabilities associate ai file. I due percorsi contengono rispettivamente gli interpreti installati in `/usr/bin` e in `/usr/local/bin`; il carattere `*` include le diverse varianti del nome, come `python3.8`. La redirezione `2>/dev/null` elimina soltanto gli eventuali messaggi di errore relativi a file o percorsi non presenti.
+
+Output completo:
 
 ```text
 /usr/bin/python3.8 = cap_setuid,cap_net_bind_service+eip
 ```
+
+La riga indica che `/usr/bin/python3.8` possiede due capabilities abilitate:
+
+- `cap_setuid`: consente al processo di modificare il proprio user ID, inclusa l'impostazione di UID 0;
+- `cap_net_bind_service`: consente di aprire porte TCP o UDP inferiori a 1024 senza essere root;
+- `+eip`: la capability è presente nei set effective, permitted e inheritable del file.
 
 La capability `CAP_SETUID` permette al processo di cambiare il proprio UID. GTFOBins documenta che Python con questa capability può chiamare `os.setuid(0)` e avviare comandi come root ([GTFOBins: Python — Capabilities](https://gtfobins.org/gtfobins/python/)).
 
