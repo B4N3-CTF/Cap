@@ -283,6 +283,30 @@ L'accessibilità di una cattura precedente rende concreto il rischio di esposizi
 
 ## 05. Accesso iniziale
 
+### Accesso FTP con le credenziali recuperate dal PCAP
+
+Abbiamo provato le credenziali individuate in `0.pcap` sul servizio FTP esposto sulla porta 21:
+
+```text
+ftp 10.129.244.28
+Name: nathan
+Password: Buck3tH4TF0RM3!
+230 Login successful.
+```
+
+L'autenticazione è riuscita e il server ci ha collocati nella directory `/home/nathan`. Il comando `LIST` ha mostrato il file `user.txt`, leggibile dall'utente autenticato.
+
+### Acquisizione della flag utente
+
+Abbiamo scaricato il file tramite FTP:
+
+```text
+RETR user.txt
+58d8f9a18e4b800553a35224d8903a05
+```
+
+La flag utente è stata così recuperata. La catena osservata collega l'accesso ai PCAP tramite la sospetta IDOR al riutilizzo delle credenziali FTP in chiaro e all'accesso alla home di Nathan.
+
 ## 06. Acquisizione della flag utente
 
 ## 07. Elevazione dei privilegi
