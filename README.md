@@ -221,7 +221,7 @@ La dashboard presenta inoltre tre riquadri: **Security Events**, **Failed Login 
 
 #### Nome visualizzato e controlli di accesso
 
-Nell'area del profilo compare il nome **Nathan**, anche nella risposta alla richiesta priva di cookie. Lo annotiamo come possibile indizio per l'enumerazione degli utenti: il solo nome nell'interfaccia non conferma l'esistenza di un account di sistema né una sessione autenticata.
+Nell'area del profilo compare il nome **Nathan**, anche nella risposta alla richiesta priva di cookie. Lo annotiamo come possibile indizio per l'enumerazione degli utenti, il solo nome nell'interfaccia non conferma l'esistenza di un account di sistema né una sessione autenticata.
 
 ### Inventario di servizi e software con versioni
 
