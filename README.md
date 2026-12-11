@@ -227,15 +227,15 @@ Nell'area del profilo compare il nome **Nathan**, anche nella risposta alla rich
 
 ## 03. Analisi delle vulnerabilità
 
-### Accesso alle catture precedenti tramite modifica dell'ID
+### Sospetta vulnerabilità IDOR nell'accesso ai PCAP
 
 Durante l'esame della funzionalità di cattura abbiamo modificato l'identificativo usato per selezionare un PCAP. Inserendo ID differenti è stato possibile scaricare catture relative a sessioni precedenti.
 
-L'osservazione dimostra che l'accesso ai file non è limitato alla sola cattura della sessione corrente. Il comportamento suggerisce una possibile vulnerabilità **IDOR (Insecure Direct Object Reference)**: l'applicazione usa un identificativo controllabile dal client per individuare una risorsa, che potrebbe essere restituita senza verificare se il richiedente sia autorizzato ad accedervi. La possibilità di cambiare ID, da sola, non dimostra l'assenza di autorizzazione; occorre verificare a chi appartengono le catture e quali restrizioni di accesso siano previste.
+Questo comportamento ci porta a sospettare una vulnerabilità **IDOR (Insecure Direct Object Reference)**: modificando un riferimento controllabile dal client, riusciamo ad accedere a catture diverse da quella della sessione corrente. L'ipotesi è che l'applicazione restituisca il PCAP associato all'ID richiesto senza un adeguato controllo di autorizzazione sulla risorsa.
 
-I PCAP possono contenere indirizzi, dettagli dei servizi e dati applicativi. Se includono protocolli in chiaro, potrebbero esporre anche informazioni sensibili. Il contenuto dei file scaricati resta da analizzare: al momento non abbiamo documentato credenziali o altri dati sensibili al loro interno.
+I PCAP possono contenere indirizzi, dettagli dei servizi e dati applicativi, incluse eventuali informazioni sensibili trasmesse tramite protocolli in chiaro. Il prossimo passaggio consiste nell'analizzare le catture scaricate con Wireshark o TShark.
 
-Per rendere la verifica riproducibile, restano da annotare il percorso esatto della richiesta, gli ID provati e le risposte ottenute. Il prossimo passaggio consiste nell'esaminare i PCAP scaricati con Wireshark o TShark.
+Per completare la documentazione della prova, annoteremo il percorso esatto della richiesta, gli ID provati e le risposte ottenute.
 
 ## 04. Sfruttamento delle vulnerabilità
 
