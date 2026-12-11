@@ -90,9 +90,9 @@ La parte TCP della scansione ha restituito tre porte aperte, mentre le altre 997
 
 La porta **21/tcp** ospita **vsftpd 3.0.3**, un server che implementa FTP (*File Transfer Protocol*), il protocollo usato per trasferire file tra client e server. La porta **22/tcp** ospita **OpenSSH 8.2p1**, un'implementazione di SSH (*Secure Shell*), protocollo cifrato per collegarsi da remoto ed eseguire comandi. La porta **80/tcp** serve pagine web tramite HTTP (*Hypertext Transfer Protocol*). le richieste sono gestite da **Gunicorn**, un server applicativo Python, e la pagina iniziale ha il titolo **Security Dashboard**. L'applicazione web e le funzioni che mette a disposizione vengono quindi prese in esame.
 
-Delle 1000 porte UDP, 985 risultano chiuse e 15 sono classificate come `open|filtered`. l'assenza di risposta non permette di distinguere una porta aperta da una filtrata.
+Delle 1000 porte UDP, 985 risultano chiuse e 15 risultano `open|filtered`.
 
-Nmap ipotizza Linux 5.x o MikroTik RouterOS 7.x, senza identificare con certezza la versione del sistema operativo.
+Nmap indica Linux 5.x o MikroTik RouterOS 7.x.
 
 ### Identificazione del sistema operativo con Nmap
 
@@ -105,7 +105,7 @@ OS details: Linux 5.0 - 5.14, MikroTik RouterOS 7.2 - 7.5
 Service Info: OSs: Unix, Linux
 ```
 
-Nmap ha quindi riconosciuto una possibile piattaforma Linux, ma ha lasciato aperta anche l'ipotesi di MikroTik RouterOS. Si tratta di un fingerprint basato sulle risposte di rete, non di una conferma della distribuzione installata. In questa fase non erano ancora note né la distribuzione esatta né la versione precisa del kernel.
+Nmap ha rilevato una piattaforma compatibile con Linux e ha riportato anche l'ipotesi MikroTik RouterOS. La distribuzione e il kernel vengono identificati in seguito dalla shell SSH.
 
 
 #### Superficie di attacco
@@ -138,7 +138,7 @@ Gunicorn adotta un modello a processi pre-fork. un processo principale supervisi
   <img src="images/recon-gunicorn-workers.svg" alt="Processo principale e processi di lavoro di Gunicorn con socket condiviso" width="760">
 </p>
 
-La scansione non permette di identificare il numero o il tipo di processi configurati su CAP.
+La scansione mostra il server Gunicorn, ma non il numero dei processi worker configurati.
 
 #### Evidenze raccolte su CAP
 
@@ -150,11 +150,11 @@ La scansione non permette di identificare il numero o il tipo di processi config
 |_http-title: Security Dashboard
 ```
 
-Nmap identifica Gunicorn, senza indicarne la versione, e rileva i metodi HEAD, OPTIONS e GET sulla risorsa esaminata. Questi risultati non descrivono necessariamente tutti i metodi disponibili nell'applicazione.
+Nmap identifica Gunicorn e rileva i metodi HEAD, OPTIONS e GET sulla risorsa analizzata.
 
 #### Considerazioni sulla sicurezza
 
-La versione di Gunicorn e la configurazione del servizio non sono ancora note, quindi non è possibile attribuire al server vulnerabilità specifiche sulla base della sola scansione. La Security Dashboard espone l'interfaccia e le funzioni da analizzare.
+La scansione identifica Gunicorn e la pagina Security Dashboard, che espone le funzioni web da analizzare.
 
 ## Enumerazione
 
@@ -172,7 +172,7 @@ Output ottenuto.
 http://10.129.244.28 [200 OK] Bootstrap, Country[RESERVED][ZZ], HTML5, HTTPServer[gunicorn], IP[10.129.244.28], JQuery[2.2.4], Modernizr[2.8.3.min], Script, Title[Security Dashboard], X-UA-Compatible[ie=edge]
 ```
 
-La pagina risponde con HTTP 200 e presenta il titolo **Security Dashboard**. WhatWeb rileva Gunicorn e risorse frontend riconducibili a Bootstrap, jQuery 2.2.4 e Modernizr 2.8.3.min. Queste identificazioni non dimostrano da sole la presenza di vulnerabilità. il framework applicativo resta da verificare.
+La pagina risponde con HTTP 200 e presenta il titolo **Security Dashboard**. WhatWeb rileva Gunicorn, Bootstrap, jQuery 2.2.4 e Modernizr 2.8.3.min.
 
 ### Ricerca di percorsi con Gobuster
 
@@ -231,11 +231,11 @@ Nmap e WhatWeb avevano individuato il servizio web e il titolo **Security Dashbo
 
 Il percorso **`/capture`** emerge dai collegamenti presenti nella pagina principale, aggiungendo una funzionalità a quelle già individuate con Gobuster. L'etichetta del menu descrive la produzione di una cattura **PCAP**, un formato che memorizza i pacchetti di rete e che può essere esaminato con strumenti come Wireshark o TShark. Il comportamento effettivo della funzione e i controlli sull'accesso alle catture richiedono una verifica dedicata.
 
-La dashboard presenta inoltre tre riquadri. **Security Events**, **Failed Login Attempts** e **Port Scans (Unique IPs)**. Questi elementi descrivono lo scopo dell'interfaccia, ma la loro presenza non dimostra che i valori visualizzati derivino da un monitoraggio in tempo reale.
+La dashboard mostra anche i riquadri **Security Events**, **Failed Login Attempts** e **Port Scans (Unique IPs)**.
 
 #### Nome visualizzato e controlli di accesso
 
-Nell'area del profilo compare il nome **Nathan**, anche nella risposta alla richiesta priva di cookie. Lo annotiamo come possibile indizio per l'enumerazione degli utenti, il solo nome nell'interfaccia non conferma l'esistenza di un account di sistema né una sessione autenticata.
+Nell'area del profilo compare il nome **Nathan**, visibile anche senza cookie di sessione. Il nome viene usato come indizio per l'enumerazione dell'utente.
 
 ## Analisi delle vulnerabilità
 
@@ -243,7 +243,7 @@ Nell'area del profilo compare il nome **Nathan**, anche nella risposta alla rich
 
 La dashboard espone la funzione **Security Snapshot**, che avvia una cattura del traffico e la rende scaricabile. Modificando l'identificativo associato alla cattura nella richiesta HTTP, è stato possibile scaricare PCAP di sessioni precedenti.
 
-Questo comportamento suggerisce una vulnerabilità **IDOR (Insecure Direct Object Reference)**. l'applicazione sembra usare un ID fornito dal client per selezionare la cattura senza applicare un controllo di autorizzazione adeguato alla risorsa. La prova pratica è l'accesso a file appartenenti a catture precedenti cambiando l'ID. La causa precisa lato applicazione non è stata verificata sul codice sorgente.
+Questo comportamento suggerisce una vulnerabilità **IDOR (Insecure Direct Object Reference)**. Modificando l'ID fornito nella richiesta è stato possibile scaricare catture di sessioni precedenti.
 
 Il rischio è l'esposizione di traffico e dati di altri utenti.
 
