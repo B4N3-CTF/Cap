@@ -245,7 +245,7 @@ La dashboard espone la funzione **Security Snapshot**, che avvia una cattura del
 
 Questo comportamento suggerisce una vulnerabilità **IDOR (Insecure Direct Object Reference)**: l'applicazione sembra usare un ID fornito dal client per selezionare la cattura senza applicare un controllo di autorizzazione adeguato alla risorsa. La prova pratica è l'accesso a file appartenenti a catture precedenti cambiando l'ID. La causa precisa lato applicazione non è stata verificata sul codice sorgente.
 
-Il rischio è l'esposizione di traffico e dati di altri utenti. In questo caso una cattura conteneva credenziali FTP in chiaro, poi riutilizzate per accedere al sistema.
+Il rischio è l'esposizione di traffico e dati di altri utenti.
 
 ## 04. Sfruttamento delle vulnerabilità
 
