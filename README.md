@@ -326,16 +326,7 @@ L'output ha identificato:
 
 
 
-## 06. Acquisizione della flag utente
-
-Dalla sessione FTP è stato scaricato il file:
-
-```text
-RETR user.txt
-58d8f9a18e4b800553a35224d8903a05
-```
-
-## 07. Elevazione dei privilegi
+## 06. Elevazione dei privilegi
 
 ### Enumerazione delle capabilities
 
@@ -371,7 +362,7 @@ La capability è stata verificata eseguendo direttamente Python 3.8:
 
 L'output ha confermato `uid=0(root)`. In questa esecuzione il gruppo effettivo è rimasto `nathan`, ma l'UID 0 ha dato i privilegi necessari per leggere la flag root.
 
-## 08. Acquisizione della flag di root
+## 07. Acquisizione della flag di root
 
 Con UID 0 è stato letto `/root/root.txt`:
 
@@ -379,7 +370,7 @@ Con UID 0 è stato letto `/root/root.txt`:
 83b3635a97f94c7495fc5ad0eb6d263e
 ```
 
-## 09. Catena di attacco
+## 08. Catena di attacco
 
 1. Enumerazione web e scoperta della dashboard con funzione di cattura PCAP.
 2. Modifica dell'ID della cattura e accesso a PCAP di sessioni precedenti, comportamento compatibile con un sospetto IDOR.
@@ -388,7 +379,7 @@ Con UID 0 è stato letto `/root/root.txt`:
 5. Enumerazione locale e scoperta di `CAP_SETUID` su `/usr/bin/python3.8`.
 6. Uso della capability tramite Python per ottenere UID 0 e leggere `/root/root.txt`.
 
-## 10. Mitigazione e contromisure
+## 09. Mitigazione e contromisure
 
 - Applicare un controllo di autorizzazione lato server a ogni richiesta di download PCAP, verificando che la cattura appartenga all'utente autenticato. Non fidarsi dell'ID fornito dal client.
 - Limitare accesso, conservazione e permessi dei PCAP; evitare di includere credenziali o dati sensibili e cancellare le catture quando non servono più.
@@ -396,11 +387,11 @@ Con UID 0 è stato letto `/root/root.txt`:
 - Rimuovere `CAP_SETUID` da Python se non è indispensabile. Le capabilities vanno assegnate solo a eseguibili dedicati e con privilegi minimi; un interprete generale non dovrebbe poter cambiare UID.
 - Separare l'applicazione web dall'account interattivo e assegnare al servizio soltanto i permessi strettamente necessari.
 
-## 11. Considerazioni finali
+## 10. Considerazioni finali
 
 La compromissione è stata possibile concatenando l'accesso a catture precedenti, credenziali FTP trasmesse in chiaro e una capability pericolosa assegnata all'interprete Python. L'analisi delle versioni dei servizi ha aiutato a mappare la macchina, mentre la via di root è emersa dalla configurazione locale dell'eseguibile.
 
-## 12. Strumenti e riferimenti
+## 11. Strumenti e riferimenti
 
 - **Nmap** — scansione porte e riconoscimento servizi.
 - **WhatWeb** — identificazione delle tecnologie web.
