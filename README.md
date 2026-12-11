@@ -270,10 +270,10 @@ FTP trasmette i comandi di autenticazione in chiaro. In `0.pcap` abbiamo individ
 Il client invia `USER nathan`, poi il comando `PASS` con la password riportata sopra. Il server risponde **`230 Login successful.`**, confermando che l'autenticazione FTP è riuscita al momento della cattura.
 
 <p align="center">
-  <img src="images/wireshark-ftp-credentials.png" alt="Wireshark: credenziali FTP in chiaro in 0.pcap e risposta 230 Login successful" width="1100">
+  <img src="images/wireshark-ftp-credentials-marked.png" alt="Wireshark: credenziali FTP in chiaro in 0.pcap e risposta 230 Login successful" width="1100">
 </p>
 
-*Screenshot di Wireshark fornito durante la challenge: nella colonna Info sono visibili username, password e conferma del login FTP.*
+*Versione annotata dello screenshot fornito durante la challenge: i marcatori evidenziano username e password nella colonna Info. È visibile anche la conferma del login FTP. [Screenshot originale](images/wireshark-ftp-credentials.png).*
 
 La cattura documenta un accesso FTP riuscito; la validità attuale delle credenziali e il loro eventuale riutilizzo su altri servizi restano da verificare.
 
