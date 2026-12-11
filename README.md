@@ -88,7 +88,7 @@ La parte TCP della scansione ha restituito tre porte aperte, mentre le altre 997
 | 22/tcp | Aperta | SSH | OpenSSH 8.2p1 Ubuntu 4ubuntu0.2 |
 | 80/tcp | Aperta | HTTP | Gunicorn |
 
-La porta **21/tcp** ospita **vsftpd 3.0.3**, un server che implementa FTP (*File Transfer Protocol*), il protocollo usato per trasferire file tra client e server. La porta **22/tcp** ospita **OpenSSH 8.2p1**, un'implementazione di SSH (*Secure Shell*), protocollo cifrato per collegarsi da remoto ed eseguire comandi. La porta **80/tcp** serve pagine web tramite HTTP (*Hypertext Transfer Protocol*): le richieste sono gestite da **Gunicorn**, un server applicativo Python, e la pagina iniziale ha il titolo **Security Dashboard**. L'analisi successiva si concentra su questa applicazione web e sulle funzioni che mette a disposizione.
+La porta **21/tcp** ospita **vsftpd 3.0.3**, un server che implementa FTP (*File Transfer Protocol*), il protocollo usato per trasferire file tra client e server. La porta **22/tcp** ospita **OpenSSH 8.2p1**, un'implementazione di SSH (*Secure Shell*), protocollo cifrato per collegarsi da remoto ed eseguire comandi. La porta **80/tcp** serve pagine web tramite HTTP (*Hypertext Transfer Protocol*): le richieste sono gestite da **Gunicorn**, un server applicativo Python, e la pagina iniziale ha il titolo **Security Dashboard**. L'applicazione web e le funzioni che mette a disposizione vengono quindi prese in esame.
 
 Delle 1000 porte UDP, 985 risultano chiuse e 15 sono classificate come `open|filtered`: l'assenza di risposta non permette di distinguere una porta aperta da una filtrata.
 
@@ -154,7 +154,7 @@ Nmap identifica Gunicorn, senza indicarne la versione, e rileva i metodi HEAD, O
 
 #### Considerazioni sulla sicurezza
 
-La versione di Gunicorn e la configurazione del servizio non sono ancora note, quindi non possiamo attribuire al server vulnerabilità specifiche. L'analisi della Security Dashboard ci permetterà di valutare il funzionamento dell'applicazione e i suoi controlli di accesso.
+La versione di Gunicorn e la configurazione del servizio non sono ancora note, quindi non è possibile attribuire al server vulnerabilità specifiche sulla base della sola scansione. La Security Dashboard espone l'interfaccia e le funzioni da analizzare.
 
 ## 02. Enumerazione
 
@@ -229,7 +229,7 @@ Nmap e WhatWeb avevano individuato il servizio web e il titolo **Security Dashbo
 | IP Config | `/ip` | Visualizzazione della configurazione IP |
 | Network Status | `/netstat` | Visualizzazione dello stato della rete |
 
-Il percorso **`/capture`** emerge dai collegamenti presenti nella pagina principale, aggiungendo una funzionalità a quelle già individuate con Gobuster. L'etichetta del menu descrive la produzione di una cattura **PCAP**, un formato che memorizza i pacchetti di rete e che può essere esaminato con strumenti come Wireshark o TShark. Il comportamento effettivo della funzione e l'accesso alle catture saranno verificati nel passaggio successivo.
+Il percorso **`/capture`** emerge dai collegamenti presenti nella pagina principale, aggiungendo una funzionalità a quelle già individuate con Gobuster. L'etichetta del menu descrive la produzione di una cattura **PCAP**, un formato che memorizza i pacchetti di rete e che può essere esaminato con strumenti come Wireshark o TShark. Il comportamento effettivo della funzione e i controlli sull'accesso alle catture richiedono una verifica dedicata.
 
 La dashboard presenta inoltre tre riquadri: **Security Events**, **Failed Login Attempts** e **Port Scans (Unique IPs)**. Questi elementi descrivono lo scopo dell'interfaccia, ma la loro presenza non dimostra che i valori visualizzati derivino da un monitoraggio in tempo reale.
 
