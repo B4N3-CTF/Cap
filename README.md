@@ -4,7 +4,7 @@
 <p><strong>Facile · Linux</strong></p>
 <br clear="all">
 
-## 01. Ricognizione
+## Ricognizione
 
 ### Scansione della rete e delle porte
 
@@ -156,7 +156,7 @@ Nmap identifica Gunicorn, senza indicarne la versione, e rileva i metodi HEAD, O
 
 La versione di Gunicorn e la configurazione del servizio non sono ancora note, quindi non è possibile attribuire al server vulnerabilità specifiche sulla base della sola scansione. La Security Dashboard espone l'interfaccia e le funzioni da analizzare.
 
-## 02. Enumerazione
+## Enumerazione
 
 ### Identificazione delle tecnologie web con WhatWeb
 
@@ -237,7 +237,7 @@ La dashboard presenta inoltre tre riquadri: **Security Events**, **Failed Login 
 
 Nell'area del profilo compare il nome **Nathan**, anche nella risposta alla richiesta priva di cookie. Lo annotiamo come possibile indizio per l'enumerazione degli utenti, il solo nome nell'interfaccia non conferma l'esistenza di un account di sistema né una sessione autenticata.
 
-## 03. Analisi delle vulnerabilità
+## Analisi delle vulnerabilità
 
 ### Sospetto IDOR nella funzionalità PCAP
 
@@ -247,7 +247,7 @@ Questo comportamento suggerisce una vulnerabilità **IDOR (Insecure Direct Objec
 
 Il rischio è l'esposizione di traffico e dati di altri utenti.
 
-## 04. Sfruttamento delle vulnerabilità
+## Sfruttamento delle vulnerabilità
 
 ### Recupero e analisi dei PCAP
 
@@ -282,7 +282,7 @@ Nel flusso TCP 3 compaiono i pacchetti 36 (`USER`), 40 (`PASS`) e 42 (`230 Login
   <img src="images/wireshark-ftp-credentials-marked.png" alt="Wireshark mostra le credenziali FTP in chiaro e la risposta 230" width="1100">
 </p>
 
-## 05. Accesso iniziale
+## Accesso iniziale
 
 ### Login FTP come nathan
 
@@ -326,7 +326,7 @@ L'output ha identificato:
 
 
 
-## 06. Elevazione dei privilegi
+## Elevazione dei privilegi
 
 ### Enumerazione locale e scelta della pista
 
@@ -385,7 +385,7 @@ GTFOBins documenta che Python con `CAP_SETUID` può chiamare `os.setuid(0)` e av
 
 L'output ha confermato `uid=0(root)`. In questa esecuzione il gruppo effettivo è rimasto `nathan`, ma l'UID 0 ha fornito i privilegi necessari per leggere la flag root.
 
-## 07. Acquisizione della flag di root
+## Acquisizione della flag di root
 
 Con UID 0 è stato letto `/root/root.txt`:
 
@@ -393,7 +393,7 @@ Con UID 0 è stato letto `/root/root.txt`:
 83b3635a97f94c7495fc5ad0eb6d263e
 ```
 
-## 08. Catena di attacco
+## Catena di attacco
 
 1. Enumerazione web e scoperta della dashboard con funzione di cattura PCAP.
 2. Modifica dell'ID della cattura e accesso a PCAP di sessioni precedenti, comportamento compatibile con un sospetto IDOR.
@@ -402,7 +402,7 @@ Con UID 0 è stato letto `/root/root.txt`:
 5. Enumerazione locale e scoperta di `CAP_SETUID` su `/usr/bin/python3.8`.
 6. Uso della capability tramite Python per ottenere UID 0 e leggere `/root/root.txt`.
 
-## 09. Mitigazione e contromisure
+## Mitigazione e contromisure
 
 - Applicare un controllo di autorizzazione lato server a ogni richiesta di download PCAP, verificando che la cattura appartenga all'utente autenticato. Non fidarsi dell'ID fornito dal client.
 - Limitare accesso, conservazione e permessi dei PCAP; evitare di includere credenziali o dati sensibili e cancellare le catture quando non servono più.
@@ -410,11 +410,11 @@ Con UID 0 è stato letto `/root/root.txt`:
 - Rimuovere `CAP_SETUID` da Python se non è indispensabile. Le capabilities vanno assegnate solo a eseguibili dedicati e con privilegi minimi; un interprete generale non dovrebbe poter cambiare UID.
 - Separare l'applicazione web dall'account interattivo e assegnare al servizio soltanto i permessi strettamente necessari.
 
-## 10. Considerazioni finali
+## Considerazioni finali
 
 La compromissione è stata possibile concatenando l'accesso a catture precedenti, credenziali FTP trasmesse in chiaro e una capability pericolosa assegnata all'interprete Python. L'analisi dei servizi ha permesso di mappare la macchina; il passaggio dall'utente `nathan` al privilegio root è avvenuto tramite escalation locale, sfruttando la configurazione dell'eseguibile Python. Non è stato necessario un movimento laterale tra host o account.
 
-## 11. Strumenti e riferimenti
+## Strumenti e riferimenti
 
 - **Nmap** — scansione porte e riconoscimento servizi.
 - **WhatWeb** — identificazione delle tecnologie web.
