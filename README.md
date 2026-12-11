@@ -8,7 +8,7 @@
 
 ### Scansione della rete e delle porte
 
-La ricognizione di CAP è stata avviata con Nmap 7.991 per individuare le porte aperte e i servizi esposti all'indirizzo `10.129.244.28`.
+La ricognizione di CAP è stata avviata con Nmap per individuare le porte aperte e i servizi esposti all'indirizzo target `10.129.244.28`.
 
 ```bash
 nmap -sS -sU -T4 -A -v 10.129.244.28
