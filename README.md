@@ -18,7 +18,7 @@ Con `-sS` e `-sU` sono state esaminate le 1000 porte TCP e le 1000 porte UDP pi�
 
 #### Risultati della scansione
 
-Estratto dei risultati originali:
+Estratto dei risultati originali.
 
 ```text
 Starting Nmap 7.991 ( https://nmap.org ) at 2026-11-29 11:47 -0500
@@ -88,15 +88,15 @@ La parte TCP della scansione ha restituito tre porte aperte, mentre le altre 997
 | 22/tcp | Aperta | SSH | OpenSSH 8.2p1 Ubuntu 4ubuntu0.2 |
 | 80/tcp | Aperta | HTTP | Gunicorn |
 
-La porta **21/tcp** ospita **vsftpd 3.0.3**, un server che implementa FTP (*File Transfer Protocol*), il protocollo usato per trasferire file tra client e server. La porta **22/tcp** ospita **OpenSSH 8.2p1**, un'implementazione di SSH (*Secure Shell*), protocollo cifrato per collegarsi da remoto ed eseguire comandi. La porta **80/tcp** serve pagine web tramite HTTP (*Hypertext Transfer Protocol*): le richieste sono gestite da **Gunicorn**, un server applicativo Python, e la pagina iniziale ha il titolo **Security Dashboard**. L'applicazione web e le funzioni che mette a disposizione vengono quindi prese in esame.
+La porta **21/tcp** ospita **vsftpd 3.0.3**, un server che implementa FTP (*File Transfer Protocol*), il protocollo usato per trasferire file tra client e server. La porta **22/tcp** ospita **OpenSSH 8.2p1**, un'implementazione di SSH (*Secure Shell*), protocollo cifrato per collegarsi da remoto ed eseguire comandi. La porta **80/tcp** serve pagine web tramite HTTP (*Hypertext Transfer Protocol*). le richieste sono gestite da **Gunicorn**, un server applicativo Python, e la pagina iniziale ha il titolo **Security Dashboard**. L'applicazione web e le funzioni che mette a disposizione vengono quindi prese in esame.
 
-Delle 1000 porte UDP, 985 risultano chiuse e 15 sono classificate come `open|filtered`: l'assenza di risposta non permette di distinguere una porta aperta da una filtrata.
+Delle 1000 porte UDP, 985 risultano chiuse e 15 sono classificate come `open|filtered`. l'assenza di risposta non permette di distinguere una porta aperta da una filtrata.
 
 Nmap ipotizza Linux 5.x o MikroTik RouterOS 7.x, senza identificare con certezza la versione del sistema operativo.
 
 ### Identificazione del sistema operativo con Nmap
 
-La scansione Nmap iniziale ha prodotto questi indizi sul sistema operativo:
+La scansione Nmap iniziale ha prodotto questi indizi sul sistema operativo.
 
 ```text
 Device type: general purpose|router
@@ -132,7 +132,7 @@ Gunicorn utilizza tradizionalmente WSGI, l'interfaccia definita dalla [PEP 3333]
 
 #### Architettura a processi pre-fork
 
-Gunicorn adotta un modello a processi pre-fork: un processo principale supervisiona i processi di lavoro (worker), che accettano le connessioni sul socket condiviso ed elaborano le richieste HTTP.
+Gunicorn adotta un modello a processi pre-fork. un processo principale supervisiona i processi di lavoro (worker), che accettano le connessioni sul socket condiviso ed elaborano le richieste HTTP.
 
 <p align="center">
   <img src="images/recon-gunicorn-workers.svg" alt="Processo principale e processi di lavoro di Gunicorn con socket condiviso" width="760">
@@ -160,29 +160,29 @@ La versione di Gunicorn e la configurazione del servizio non sono ancora note, q
 
 ### Identificazione delle tecnologie web con WhatWeb
 
-Con la VPN HTB attiva, è stata analizzata la pagina principale del target:
+Con la VPN HTB attiva, è stata analizzata la pagina principale del target.
 
 ```bash
 whatweb --color=never http://10.129.244.28
 ```
 
-Output ottenuto:
+Output ottenuto.
 
 ```text
 http://10.129.244.28 [200 OK] Bootstrap, Country[RESERVED][ZZ], HTML5, HTTPServer[gunicorn], IP[10.129.244.28], JQuery[2.2.4], Modernizr[2.8.3.min], Script, Title[Security Dashboard], X-UA-Compatible[ie=edge]
 ```
 
-La pagina risponde con HTTP 200 e presenta il titolo **Security Dashboard**. WhatWeb rileva Gunicorn e risorse frontend riconducibili a Bootstrap, jQuery 2.2.4 e Modernizr 2.8.3.min. Queste identificazioni non dimostrano da sole la presenza di vulnerabilità; il framework applicativo resta da verificare.
+La pagina risponde con HTTP 200 e presenta il titolo **Security Dashboard**. WhatWeb rileva Gunicorn e risorse frontend riconducibili a Bootstrap, jQuery 2.2.4 e Modernizr 2.8.3.min. Queste identificazioni non dimostrano da sole la presenza di vulnerabilità. il framework applicativo resta da verificare.
 
 ### Ricerca di percorsi con Gobuster
 
-La ricerca dei percorsi è stata eseguita con la wordlist locale `common.txt` di DIRB e 25 thread:
+La ricerca dei percorsi è stata eseguita con la wordlist locale `common.txt` di DIRB e 25 thread.
 
 ```bash
 gobuster dir -u http://10.129.244.28 -w /usr/share/wordlists/dirb/common.txt -t 25 -q --no-progress
 ```
 
-La scansione è terminata con i seguenti risultati:
+La scansione è terminata con i seguenti risultati.
 
 ```text
 data                 (Status: 302) [Size: 208] [--> http://10.129.244.28/]
@@ -200,7 +200,7 @@ La ricerca copre i nomi presenti nella wordlist utilizzata. L'esame della dashbo
 
 ### Analisi della Security Dashboard con Burp Suite
 
-Tramite Burp Suite è stata inviata una richiesta alla pagina principale, senza credenziali né cookie di sessione:
+Tramite Burp Suite è stata inviata una richiesta alla pagina principale, senza credenziali né cookie di sessione.
 
 ```http
 GET / HTTP/1.1
@@ -209,7 +209,7 @@ Connection: close
 
 ```
 
-La risposta conferma che la dashboard è direttamente accessibile. Estratto delle intestazioni ricevute:
+La risposta conferma che la dashboard è direttamente accessibile. Estratto delle intestazioni ricevute.
 
 ```http
 HTTP/1.1 200 OK
@@ -231,7 +231,7 @@ Nmap e WhatWeb avevano individuato il servizio web e il titolo **Security Dashbo
 
 Il percorso **`/capture`** emerge dai collegamenti presenti nella pagina principale, aggiungendo una funzionalità a quelle già individuate con Gobuster. L'etichetta del menu descrive la produzione di una cattura **PCAP**, un formato che memorizza i pacchetti di rete e che può essere esaminato con strumenti come Wireshark o TShark. Il comportamento effettivo della funzione e i controlli sull'accesso alle catture richiedono una verifica dedicata.
 
-La dashboard presenta inoltre tre riquadri: **Security Events**, **Failed Login Attempts** e **Port Scans (Unique IPs)**. Questi elementi descrivono lo scopo dell'interfaccia, ma la loro presenza non dimostra che i valori visualizzati derivino da un monitoraggio in tempo reale.
+La dashboard presenta inoltre tre riquadri. **Security Events**, **Failed Login Attempts** e **Port Scans (Unique IPs)**. Questi elementi descrivono lo scopo dell'interfaccia, ma la loro presenza non dimostra che i valori visualizzati derivino da un monitoraggio in tempo reale.
 
 #### Nome visualizzato e controlli di accesso
 
@@ -243,7 +243,7 @@ Nell'area del profilo compare il nome **Nathan**, anche nella risposta alla rich
 
 La dashboard espone la funzione **Security Snapshot**, che avvia una cattura del traffico e la rende scaricabile. Modificando l'identificativo associato alla cattura nella richiesta HTTP, è stato possibile scaricare PCAP di sessioni precedenti.
 
-Questo comportamento suggerisce una vulnerabilità **IDOR (Insecure Direct Object Reference)**: l'applicazione sembra usare un ID fornito dal client per selezionare la cattura senza applicare un controllo di autorizzazione adeguato alla risorsa. La prova pratica è l'accesso a file appartenenti a catture precedenti cambiando l'ID. La causa precisa lato applicazione non è stata verificata sul codice sorgente.
+Questo comportamento suggerisce una vulnerabilità **IDOR (Insecure Direct Object Reference)**. l'applicazione sembra usare un ID fornito dal client per selezionare la cattura senza applicare un controllo di autorizzazione adeguato alla risorsa. La prova pratica è l'accesso a file appartenenti a catture precedenti cambiando l'ID. La causa precisa lato applicazione non è stata verificata sul codice sorgente.
 
 Il rischio è l'esposizione di traffico e dati di altri utenti.
 
@@ -251,7 +251,7 @@ Il rischio è l'esposizione di traffico e dati di altri utenti.
 
 ### Recupero e analisi dei PCAP
 
-Le catture associate agli ID da 0 a 5 sono state salvate localmente in `/home/kali/CTFs/CAP/Analy/`. Per controllarne il contenuto è stato usato TShark, incluso in Wireshark:
+Le catture associate agli ID da 0 a 5 sono state salvate localmente in `/home/kali/CTFs/CAP/Analy/`. Per controllarne il contenuto è stato usato TShark, incluso in Wireshark.
 
 ```bash
 for f in /home/kali/CTFs/CAP/Analy/*.pcap; do
@@ -264,14 +264,14 @@ I file `1.pcap`, `2.pcap` e `3.pcap` erano vuoti. I file `4.pcap` e `5.pcap` con
 
 ### Estrazione delle credenziali FTP
 
-I pacchetti di autenticazione FTP sono stati filtrati con:
+I pacchetti di autenticazione FTP sono stati filtrati con.
 
 ```bash
 tshark -n -r /home/kali/CTFs/CAP/Analy/0.pcap \
   -Y 'ftp.request.command == "USER" || ftp.request.command == "PASS" || ftp.response.code == 230'
 ```
 
-Nel flusso TCP 3 compaiono i pacchetti 36 (`USER`), 40 (`PASS`) e 42 (`230 Login successful`). Poiché FTP trasmette questi comandi in chiaro, la cattura rivela:
+Nel flusso TCP 3 compaiono i pacchetti 36 (`USER`), 40 (`PASS`) e 42 (`230 Login successful`). Poiché FTP trasmette questi comandi in chiaro, la cattura rivela.
 
 | Campo | Valore |
 | --- | --- |
@@ -286,7 +286,7 @@ Nel flusso TCP 3 compaiono i pacchetti 36 (`USER`), 40 (`PASS`) e 42 (`230 Login
 
 ### Login FTP come nathan
 
-Le credenziali sono state provate sul servizio FTP identificato sulla porta 21:
+Le credenziali sono state provate sul servizio FTP identificato sulla porta 21.
 
 ```text
 ftp 10.129.244.28
@@ -295,7 +295,7 @@ Password: Buck3tH4TF0RM3!
 230 Login successful.
 ```
 
-Il server ha confermato il login e ha collocato la sessione in `/home/nathan`. Il comando FTP `LIST` ha mostrato `user.txt`; il file conteneva la prima flag della challenge, cioè la flag utente:
+Il server ha confermato il login e ha collocato la sessione in `/home/nathan`. Il comando FTP `LIST` ha mostrato `user.txt`. il file conteneva la prima flag della challenge, cioè la flag utente.
 
 ```text
 58d8f9a18e4b800553a35224d8903a05
@@ -303,13 +303,13 @@ Il server ha confermato il login e ha collocato la sessione in `/home/nathan`. I
 
 ### Accesso SSH
 
-Le stesse credenziali hanno permesso anche l'accesso SSH come `nathan`. Questo accesso interattivo è stato usato per enumerare il sistema e proseguire con l'escalation locale:
+Le stesse credenziali hanno permesso anche l'accesso SSH come `nathan`. Questo accesso interattivo è stato usato per enumerare il sistema e proseguire con l'escalation locale.
 
 ```bash
 ssh nathan@10.129.244.28
 ```
 
-Dopo l'accesso SSH è stata eseguita la verifica locale del sistema:
+Dopo l'accesso SSH è stata eseguita la verifica locale del sistema.
 
 ```bash
 hostnamectl
@@ -317,7 +317,7 @@ uname -a
 cat /etc/os-release
 ```
 
-L'output ha identificato:
+L'output ha identificato.
 
 | Componente | Versione |
 | --- | --- |
@@ -330,7 +330,7 @@ L'output ha identificato:
 
 ### Enumerazione locale e scelta della pista
 
-Dopo l'accesso SSH come `nathan`, la ricerca della via di escalation è stata impostata come una normale enumerazione locale. Prima sono state raccolte l'identità dell'utente, le socket in ascolto e i servizi attivi:
+Dopo l'accesso SSH come `nathan`, la ricerca della via di escalation è stata impostata come una normale enumerazione locale. Prima sono state raccolte l'identità dell'utente, le socket in ascolto e i servizi attivi.
 
 ```bash
 id
@@ -338,15 +338,15 @@ ss -lntup
 systemctl --type=service --state=running --no-pager
 ```
 
-Questi controlli hanno confermato che la shell apparteneva a `nathan`, che i servizi esposti erano quelli già individuati da Nmap e che non emergeva, da queste informazioni, un accesso amministrativo diretto. In una verifica locale sono poi state considerate le principali superfici di escalation: privilegi `sudo`, file SUID, cron e Linux capabilities. Le capabilities sono state controllate perché possono assegnare a un singolo eseguibile privilegi speciali anche quando l'utente che lo avvia non è root.
+Questi controlli hanno confermato che la shell apparteneva a `nathan`, che i servizi esposti erano quelli già individuati da Nmap e che non emergeva, da queste informazioni, un accesso amministrativo diretto. In una verifica locale sono poi state considerate le principali superfici di escalation. privilegi `sudo`, file SUID, cron e Linux capabilities. Le capabilities sono state controllate perché possono assegnare a un singolo eseguibile privilegi speciali anche quando l'utente che lo avvia non è root.
 
-La ricerca generale nei percorsi che normalmente contengono gli eseguibili è stata eseguita con:
+La ricerca generale nei percorsi che normalmente contengono gli eseguibili è stata eseguita con.
 
 ```bash
 getcap -r /usr/bin /usr/local/bin 2>/dev/null
 ```
 
-Output completo:
+Output completo.
 
 ```text
 /usr/bin/python3.8 = cap_setuid,cap_net_bind_service+eip
@@ -355,7 +355,7 @@ Output completo:
 /usr/bin/mtr-packet = cap_net_raw+ep
 ```
 
-Questo risultato ha ristretto la ricerca. `CAP_NET_RAW` su `ping`, `traceroute6.iputils` e `mtr-packet` serve alle operazioni di rete a basso livello e non indicava subito una strada verso UID 0. Al contrario, `CAP_SETUID` assegnata a un interprete Python è direttamente collegata alla possibilità di cambiare l'identificativo dell'utente del processo. Per questo motivo è stato eseguito un controllo mirato:
+Questo risultato ha ristretto la ricerca. `CAP_NET_RAW` su `ping`, `traceroute6.iputils` e `mtr-packet` serve alle operazioni di rete a basso livello e non indicava subito una strada verso UID 0. Al contrario, `CAP_SETUID` assegnata a un interprete Python è direttamente collegata alla possibilità di cambiare l'identificativo dell'utente del processo. Per questo motivo è stato eseguito un controllo mirato.
 
 ```bash
 getcap /usr/bin/python* /usr/local/bin/python* 2>/dev/null
@@ -363,17 +363,17 @@ getcap /usr/bin/python* /usr/local/bin/python* 2>/dev/null
 
 Il carattere `*` include le diverse varianti del nome, come `python3.8`. La redirezione `2>/dev/null` elimina soltanto gli eventuali messaggi di errore relativi a file o percorsi non presenti.
 
-Output completo del controllo mirato:
+Output completo del controllo mirato.
 
 ```text
 /usr/bin/python3.8 = cap_setuid,cap_net_bind_service+eip
 ```
 
-La riga indica che `/usr/bin/python3.8` possiede:
+La riga indica che `/usr/bin/python3.8` possiede.
 
-- `cap_setuid`: consente al processo di modificare il proprio user ID, inclusa l'impostazione di UID 0;
-- `cap_net_bind_service`: consente di aprire porte TCP o UDP inferiori a 1024 senza essere root;
-- `+eip`: la capability è presente nei set effective, permitted e inheritable del file.
+- `cap_setuid`. consente al processo di modificare il proprio user ID, inclusa l'impostazione di UID 0.
+- `cap_net_bind_service`. consente di aprire porte TCP o UDP inferiori a 1024 senza essere root.
+- `+eip`. la capability è presente nei set effective, permitted e inheritable del file.
 
 ### Verifica della procedura documentata da GTFOBins
 
@@ -387,7 +387,7 @@ L'output ha confermato `uid=0(root)`. In questa esecuzione il gruppo effettivo �
 
 ## Acquisizione della flag di root
 
-Con UID 0 è stato letto `/root/root.txt`:
+Con UID 0 è stato letto `/root/root.txt`.
 
 ```text
 83b3635a97f94c7495fc5ad0eb6d263e
@@ -398,21 +398,21 @@ Con UID 0 è stato letto `/root/root.txt`:
 1. Enumerazione web e scoperta della dashboard con funzione di cattura PCAP.
 2. Modifica dell'ID della cattura e accesso a PCAP di sessioni precedenti, comportamento compatibile con un sospetto IDOR.
 3. Analisi di `0.pcap` e recupero delle credenziali FTP in chiaro di `nathan`.
-4. Riutilizzo delle credenziali per accedere via FTP e SSH; lettura di `user.txt`.
+4. Riutilizzo delle credenziali per accedere via FTP e SSH. lettura di `user.txt`.
 5. Enumerazione locale e scoperta di `CAP_SETUID` su `/usr/bin/python3.8`.
 6. Uso della capability tramite Python per ottenere UID 0 e leggere `/root/root.txt`.
 
 ## Mitigazione e contromisure
 
 - Applicare un controllo di autorizzazione lato server a ogni richiesta di download PCAP, verificando che la cattura appartenga all'utente autenticato. Non fidarsi dell'ID fornito dal client.
-- Limitare accesso, conservazione e permessi dei PCAP; evitare di includere credenziali o dati sensibili e cancellare le catture quando non servono più.
+- Limitare accesso, conservazione e permessi dei PCAP. evitare di includere credenziali o dati sensibili e cancellare le catture quando non servono più.
 - Disabilitare FTP in chiaro e usare SFTP o un protocollo cifrato. Se credenziali sono state esposte, cambiarle e impedire il riutilizzo della stessa password tra servizi.
-- Rimuovere `CAP_SETUID` da Python se non è indispensabile. Le capabilities vanno assegnate solo a eseguibili dedicati e con privilegi minimi; un interprete generale non dovrebbe poter cambiare UID.
+- Rimuovere `CAP_SETUID` da Python se non è indispensabile. Le capabilities vanno assegnate solo a eseguibili dedicati e con privilegi minimi. un interprete generale non dovrebbe poter cambiare UID.
 - Separare l'applicazione web dall'account interattivo e assegnare al servizio soltanto i permessi strettamente necessari.
 
 ## Considerazioni finali
 
-La compromissione è stata possibile concatenando l'accesso a catture precedenti, credenziali FTP trasmesse in chiaro e una capability pericolosa assegnata all'interprete Python. L'analisi dei servizi ha permesso di mappare la macchina; il passaggio dall'utente `nathan` al privilegio root è avvenuto tramite escalation locale, sfruttando la configurazione dell'eseguibile Python. Non è stato necessario un movimento laterale tra host o account.
+La compromissione è stata possibile concatenando l'accesso a catture precedenti, credenziali FTP trasmesse in chiaro e una capability pericolosa assegnata all'interprete Python. L'analisi dei servizi ha permesso di mappare la macchina. il passaggio dall'utente `nathan` al privilegio root è avvenuto tramite escalation locale, sfruttando la configurazione dell'eseguibile Python. Non è stato necessario un movimento laterale tra host o account.
 
 ## Strumenti e riferimenti
 
