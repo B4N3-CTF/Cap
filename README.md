@@ -114,7 +114,7 @@ Gunicorn utilizza tradizionalmente WSGI, l'interfaccia definita dalla [PEP 3333]
   <img src="images/recon-gunicorn-wsgi.svg" alt="Architettura WSGI tipica di Gunicorn" width="760">
 </p>
 
-*Il diagramma rappresenta un'architettura tipica. La presenza di un proxy inverso e il framework usato da CAP non sono ancora stati verificati.*
+*Il diagramma rappresenta un'architettura tipica.*
 
 #### Architettura a processi pre-fork
 
