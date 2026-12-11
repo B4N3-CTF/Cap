@@ -417,11 +417,11 @@ La compromissione è stata possibile concatenando l'accesso a catture precedenti
 ## Strumenti e riferimenti
 
 <div align="center">
-<table>
+<table width="100%">
 <thead>
 <tr>
-<th>Strumento</th>
-<th>Utilizzo nella challenge</th>
+<th align="left" width="30%">Strumento</th>
+<th align="left" width="70%">Utilizzo nella challenge</th>
 </tr>
 </thead>
 <tbody>
