@@ -278,8 +278,6 @@ Nel flusso TCP 3 compaiono i pacchetti 36 (`USER`), 40 (`PASS`) e 42 (`230 Login
 | Username | `nathan` |
 | Password | `Buck3tH4TF0RM3!` |
 
-Lo screenshot seguente mostra i pacchetti in Wireshark con marcatori sulle due righe di autenticazione.
-
 <p align="center">
   <img src="images/wireshark-ftp-credentials-marked.png" alt="Wireshark mostra le credenziali FTP in chiaro e la risposta 230" width="1100">
 </p>
