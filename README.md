@@ -105,7 +105,7 @@ OS details: Linux 5.0 - 5.14, MikroTik RouterOS 7.2 - 7.5
 Service Info: OSs: Unix, Linux
 ```
 
-Nmap ha quindi riconosciuto una possibile piattaforma Linux, ma ha lasciato aperta anche l'ipotesi di MikroTik RouterOS. Si tratta di un fingerprint basato sulle risposte di rete, non di una conferma della distribuzione installata. In questa fase non erano ancora note né la distribuzione esatta né la versione precisa del kernel; questi dati sono stati verificati soltanto dopo l'accesso SSH.
+Nmap ha quindi riconosciuto una possibile piattaforma Linux, ma ha lasciato aperta anche l'ipotesi di MikroTik RouterOS. Si tratta di un fingerprint basato sulle risposte di rete, non di una conferma della distribuzione installata. In questa fase non erano ancora note né la distribuzione esatta né la versione precisa del kernel.
 
 
 #### Superficie di attacco
