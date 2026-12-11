@@ -75,7 +75,7 @@ Nmap done: 1 IP address (1 host up) scanned in 1125.95 seconds
 #### Riepilogo della scansione
 
 <p align="center">
-  <img src="images/recon-scan-summary.svg" alt="Riepilogo della scansione Nmap" width="760">
+  <img src="images/recon-scan-summary-v2.svg" alt="Riepilogo della scansione Nmap" width="760">
 </p>
 
 #### Analisi tecnica
@@ -97,7 +97,7 @@ Nmap ipotizza Linux 5.x o MikroTik RouterOS 7.x, senza identificare con certezza
 #### Superficie di attacco
 
 <p align="center">
-  <img src="images/recon-attack-surface.svg" alt="Superficie di attacco di CAP con FTP, SSH e HTTP" width="760">
+  <img src="images/recon-attack-surface-v2.svg" alt="Superficie di attacco di CAP con FTP, SSH e HTTP" width="760">
 </p>
 
 ### Identificazione del server web Gunicorn
