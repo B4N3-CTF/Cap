@@ -227,6 +227,16 @@ Nell'area del profilo compare il nome **Nathan**, anche nella risposta alla rich
 
 ## 03. Analisi delle vulnerabilità
 
+### Accesso alle catture precedenti tramite modifica dell'ID
+
+Durante l'esame della funzionalità di cattura abbiamo modificato l'identificativo usato per selezionare un PCAP. Inserendo ID differenti è stato possibile scaricare catture relative a sessioni precedenti.
+
+L'osservazione dimostra che l'accesso ai file non è limitato alla sola cattura della sessione corrente. Il comportamento suggerisce una possibile vulnerabilità **IDOR (Insecure Direct Object Reference)**: l'applicazione usa un identificativo controllabile dal client per individuare una risorsa, che potrebbe essere restituita senza verificare se il richiedente sia autorizzato ad accedervi. La possibilità di cambiare ID, da sola, non dimostra l'assenza di autorizzazione; occorre verificare a chi appartengono le catture e quali restrizioni di accesso siano previste.
+
+I PCAP possono contenere indirizzi, dettagli dei servizi e dati applicativi. Se includono protocolli in chiaro, potrebbero esporre anche informazioni sensibili. Il contenuto dei file scaricati resta da analizzare: al momento non abbiamo documentato credenziali o altri dati sensibili al loro interno.
+
+Per rendere la verifica riproducibile, restano da annotare il percorso esatto della richiesta, gli ID provati e le risposte ottenute. Il prossimo passaggio consiste nell'esaminare i PCAP scaricati con Wireshark o TShark.
+
 ## 04. Sfruttamento delle vulnerabilità
 
 ## 05. Accesso iniziale
