@@ -412,7 +412,7 @@ Con UID 0 è stato letto `/root/root.txt`:
 
 ## 10. Considerazioni finali
 
-La compromissione è stata possibile concatenando l'accesso a catture precedenti, credenziali FTP trasmesse in chiaro e una capability pericolosa assegnata all'interprete Python. L'analisi delle versioni dei servizi ha aiutato a mappare la macchina, mentre la via di root è emersa dalla configurazione locale dell'eseguibile.
+La compromissione è stata possibile concatenando l'accesso a catture precedenti, credenziali FTP trasmesse in chiaro e una capability pericolosa assegnata all'interprete Python. L'analisi dei servizi ha permesso di mappare la macchina; il passaggio dall'utente `nathan` al privilegio root è avvenuto tramite escalation locale, sfruttando la configurazione dell'eseguibile Python. Non è stato necessario un movimento laterale tra host o account.
 
 ## 11. Strumenti e riferimenti
 
