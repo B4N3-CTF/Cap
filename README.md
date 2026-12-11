@@ -88,7 +88,7 @@ La parte TCP della scansione ha restituito tre porte aperte, mentre le altre 997
 | 22/tcp | Aperta | SSH | OpenSSH 8.2p1 Ubuntu 4ubuntu0.2 |
 | 80/tcp | Aperta | HTTP | Gunicorn |
 
-Sulla porta 21 è in esecuzione vsftpd, sulla 22 OpenSSH. La porta 80 espone Gunicorn e una pagina intitolata **Security Dashboard**, oggetto dell'analisi successiva.
+La porta **21/tcp** ospita **vsftpd 3.0.3**, un server che implementa FTP (*File Transfer Protocol*), il protocollo usato per trasferire file tra client e server. La porta **22/tcp** ospita **OpenSSH 8.2p1**, un'implementazione di SSH (*Secure Shell*), protocollo cifrato per collegarsi da remoto ed eseguire comandi. La porta **80/tcp** serve pagine web tramite HTTP (*Hypertext Transfer Protocol*): le richieste sono gestite da **Gunicorn**, un server applicativo Python, e la pagina iniziale ha il titolo **Security Dashboard**. L'analisi successiva si concentra su questa applicazione web e sulle funzioni che mette a disposizione.
 
 Delle 1000 porte UDP, 985 risultano chiuse e 15 sono classificate come `open|filtered`: l'assenza di risposta non permette di distinguere una porta aperta da una filtrata.
 
