@@ -184,7 +184,50 @@ netstat              (Status: 200) [Size: 30841]
 | `/ip` | 200 | 17455 byte | Risorsa accessibile da esaminare |
 | `/netstat` | 200 | 30841 byte | Risorsa accessibile da esaminare |
 
-Il prossimo approfondimento consiste nell'esaminare il contenuto della dashboard e dei percorsi individuati. I nomi dei percorsi suggeriscono funzionalità di rete, ma il loro comportamento deve ancora essere verificato. La ricerca copre i nomi presenti nella wordlist utilizzata.
+La ricerca copre i nomi presenti nella wordlist utilizzata. Proseguiamo con l'esame della dashboard per comprendere le funzionalità esposte dall'applicazione.
+
+### Analisi della Security Dashboard con Burp Suite
+
+Riprendendo il laboratorio, l'indirizzo assegnato alla macchina è cambiato da `10.129.242.225` a **`10.129.244.28`**. Gli output precedenti conservano l'indirizzo utilizzato al momento delle scansioni; le richieste di questa fase utilizzano il nuovo IP.
+
+Abbiamo inviato tramite Burp Suite una richiesta alla pagina principale, senza credenziali né cookie di sessione:
+
+```http
+GET / HTTP/1.1
+Host: 10.129.244.28
+Connection: close
+
+```
+
+La risposta conferma che la dashboard è direttamente accessibile. Estratto delle intestazioni ricevute:
+
+```http
+HTTP/1.1 200 OK
+Server: gunicorn
+Content-Type: text/html; charset=utf-8
+Content-Length: 19386
+```
+
+Nmap e WhatWeb avevano individuato il servizio web e il titolo **Security Dashboard**. L'esame dell'HTML restituito tramite Burp permette ora di riconoscere un'interfaccia dedicata al monitoraggio della sicurezza e alle funzionalità di diagnostica di rete.
+
+#### Funzionalità esposte nel menu
+
+| Voce del menu | Percorso | Funzione indicata dall'interfaccia |
+| --- | --- | --- |
+| Dashboard | `/` | Pagina riepilogativa degli indicatori di sicurezza |
+| Security Snapshot (5 Second PCAP + Analysis) | `/capture` | Cattura del traffico per cinque secondi e relativa analisi |
+| IP Config | `/ip` | Visualizzazione della configurazione IP |
+| Network Status | `/netstat` | Visualizzazione dello stato della rete |
+
+Il percorso **`/capture`** emerge dai collegamenti presenti nella pagina principale, aggiungendo una funzionalità a quelle già individuate con Gobuster. L'etichetta del menu descrive la produzione di una cattura **PCAP**, un formato che memorizza i pacchetti di rete e che può essere esaminato con strumenti come Wireshark o TShark. Il comportamento effettivo della funzione e l'accesso alle catture saranno verificati nel passaggio successivo.
+
+La dashboard presenta inoltre tre riquadri: **Security Events**, **Failed Login Attempts** e **Port Scans (Unique IPs)**. Questi elementi descrivono lo scopo dell'interfaccia, ma la loro presenza non dimostra che i valori visualizzati derivino da un monitoraggio in tempo reale.
+
+#### Nome visualizzato e controlli di accesso
+
+Nell'area del profilo compare il nome **Nathan**, anche nella risposta alla richiesta priva di cookie. Lo annotiamo come possibile indizio per l'enumerazione degli utenti: il solo nome nell'interfaccia non conferma l'esistenza di un account di sistema né una sessione autenticata.
+
+L'accessibilità della pagina principale senza autenticazione è un comportamento osservato; per stabilire se vi sia un'esposizione indebita di dati occorre verificare le singole funzionalità e i relativi controlli di accesso. Il prossimo approfondimento riguarda **Security Snapshot**, per comprendere come vengono generate, identificate e rese disponibili le catture di traffico.
 
 ## 03. Analisi delle vulnerabilità
 
