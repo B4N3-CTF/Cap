@@ -94,14 +94,9 @@ Delle 1000 porte UDP, 985 risultano chiuse e 15 sono classificate come `open|fil
 
 Nmap ipotizza Linux 5.x o MikroTik RouterOS 7.x, senza identificare con certezza la versione del sistema operativo.
 
-### Sistema operativo e kernel
+### Identificazione del sistema operativo con Nmap
 
-L'identificazione iniziale di Nmap è stata completata con la verifica eseguita dopo l'accesso SSH:
-
-| Componente | Versione |
-| --- | --- |
-| Sistema operativo | Ubuntu 20.04.2 LTS (Focal Fossa) |
-| Kernel attivo | Linux 5.4.0-80-generic, x86-64 |
+Durante la ricognizione iniziale, Nmap ha stimato un sistema Linux con kernel della famiglia 5.x. In questa fase non è stata ancora determinata la distribuzione esatta né la versione precisa del kernel.
 
 
 #### Superficie di attacco
@@ -304,6 +299,23 @@ Le stesse credenziali hanno permesso anche l'accesso SSH come `nathan`. Questo a
 ```bash
 ssh nathan@10.129.244.28
 ```
+
+Dopo l'accesso SSH è stata eseguita la verifica locale del sistema:
+
+```bash
+hostnamectl
+uname -a
+cat /etc/os-release
+```
+
+L'output ha identificato:
+
+| Componente | Versione |
+| --- | --- |
+| Sistema operativo | Ubuntu 20.04.2 LTS (Focal Fossa) |
+| Kernel attivo | Linux 5.4.0-80-generic, x86-64 |
+
+
 
 ## 06. Acquisizione della flag utente
 
